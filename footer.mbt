@@ -1,5 +1,5 @@
 ///|
-// footer 解析（渐进 2/4）：加入多行 value（续行）。破坏性变更后续补全。
+// footer 解析（渐进 3/4）：识别 BREAKING CHANGE 页脚。同义词后续补全。
 pub fn parse_footers(lines : Array[String]) -> Array[Footer] {
   let footers : Array[Footer] = []
   let mut current : Footer? = None
@@ -50,6 +50,8 @@ fn split_footer_line(t : String) -> Footer? {
 
 ///|
 pub fn has_breaking_footer(footers : Array[Footer]) -> Bool {
-  ignore(footers)
+  for footer in footers {
+    if footer.token == "BREAKING CHANGE" { return true }
+  }
   false
 }
