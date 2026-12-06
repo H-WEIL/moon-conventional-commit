@@ -1,5 +1,5 @@
 ///|
-// header 解析（渐进 2/4）：加入 scope。! 与完整校验后续提交补全。
+// header 解析（渐进 3/4）：加入 ! 破坏性标记。完整校验后续提交补全。
 struct Header {
   kind : String
   scope : String?
@@ -22,8 +22,13 @@ pub fn parse_header(line : String) -> Result[Header, ParseError] {
   }
   let left = slice(text, 0, colon)
   let desc = slice(text, colon + 1, text.length()).trim().to_owned()
-  let mut scope : String? = None
+  let mut breaking = false
   let mut core = left
+  if core.length() > 0 && slice(core, core.length() - 1, core.length()) == "!" {
+    breaking = true
+    core = slice(core, 0, core.length() - 1)
+  }
+  let mut scope : String? = None
   match core.find("(") {
     Some(open) => {
       let close = match core.find(")") {
@@ -36,5 +41,5 @@ pub fn parse_header(line : String) -> Result[Header, ParseError] {
     None => ()
   }
   let kind = core.trim().to_owned()
-  Ok({ kind, scope, breaking: false, description: desc })
+  Ok({ kind, scope, breaking, description: desc })
 }
