@@ -1,0 +1,9 @@
+// 根包声明。格式参考 moonbitlang/core/json/moon.pkg（当前工具链为 moon.pkg，非 JSON）。
+// 字符串的 split / trim 等 API 位于 builtin，默认可用，无需显式 import。
+
+// L3 to_json_string 若改用 @json.Json 类型，需在此加入：
+//   import { "moonbitlang/core/json" }
+// 骨架当前用字符串拼接，故不声明。
+
+// L2 quickcheck 依赖就绪后，按工具链 moon add 的结果加入：
+//   import { "moonbitlang/core/quickcheck" } for "test"
