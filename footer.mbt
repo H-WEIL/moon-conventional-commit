@@ -1,14 +1,38 @@
 ///|
-// footer 解析（渐进 1/4）：token / separator。多行 value 与破坏性变更后续补全。
+// footer 解析（渐进 2/4）：加入多行 value（续行）。破坏性变更后续补全。
 pub fn parse_footers(lines : Array[String]) -> Array[Footer] {
   let footers : Array[Footer] = []
+  let mut current : Footer? = None
   for ln in lines {
     let t = ln.trim().to_owned()
-    if t == "" { continue }
-    match split_footer_line(t) {
+    if t == "" {
+      match current {
+        Some(f) => { footers.push(f); current = None }
+        None => ()
+      }
+      continue
+    }
+    let is_continuation = ln.length() > 0 && (ln[:1] == " " || ln[:1] == "\t")
+    if is_continuation {
+      match current {
+        Some(f) => current = Some(Footer::{
+          token: f.token,
+          separator: f.separator,
+          value: f.value + "\n" + t,
+        })
+        None => ()
+      }
+      continue
+    }
+    match current {
       Some(f) => footers.push(f)
       None => ()
     }
+    current = split_footer_line(t)
+  }
+  match current {
+    Some(f) => footers.push(f)
+    None => ()
   }
   footers
 }
