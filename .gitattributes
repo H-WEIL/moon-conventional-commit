@@ -1,0 +1,9 @@
+# GitHub 语言统计：moon.mod 会被误判为 AMPL，屏蔽以确保 MoonBit 居首
+*.mod linguist-detectable=false
+moon.mod linguist-detectable=false
+
+# 文本文件换行归一
+*.mbt text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
