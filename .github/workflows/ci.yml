@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install MoonBit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - name: MoonBit version
+        run: moon version --all
+      # --deny-warn 把警告视为错误；这是当前工具链支持的严格检查
+      - name: moon check
+        run: moon check --deny-warn
+      - name: moon fmt --check
+        run: moon fmt --check
+      - name: moon test
+        run: moon test --deny-warn
+      - name: moon build
+        run: moon build
+      - name: Verify no generated artifacts are tracked
+        run: |
+          set -e
+          artifacts=$(git ls-files | grep -E '(^|/)_build/|(^|/).*\.(bak|core|mi|mbti|log)$|(^|/)pkg\.generated\.mbti$' || true)
+          if [ -n "$artifacts" ]; then
+            echo "Generated artifacts must not be committed:"
+            echo "$artifacts"
+            exit 1
+          fi
