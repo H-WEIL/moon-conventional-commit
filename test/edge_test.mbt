@@ -1,5 +1,5 @@
 ///|
-// 非法输入与边界（渐进 1/2）：header 诊断测试，前 4 个。
+// 非法输入与边界：验证不 panic、诊断字段完整。
 
 test "edge: empty message" {
   match @cc.parse("") {
@@ -33,5 +33,30 @@ test "edge: unclosed scope" {
   match @cc.parse("feat(api: x") {
     Err(@cc.UnclosedScope(d)) => assert_eq(d.hint == "", false)
     _ => fail("expected UnclosedScope")
+  }
+}
+
+///|
+test "edge: empty description" {
+  match @cc.parse("feat: ") {
+    Err(@cc.EmptyDescription(d)) => assert_eq(d.hint == "", false)
+    _ => fail("expected EmptyDescription")
+  }
+}
+
+///|
+test "edge: chinese description" {
+  match @cc.parse("feat: 增加中文说明") {
+    Ok(c) => assert_eq(c.description, "增加中文说明")
+    Err(_) => fail("expected Ok")
+  }
+}
+
+///|
+test "roundtrip: parse then stringify" {
+  let source = "fix(api): repair parser"
+  match @cc.parse(source) {
+    Ok(c) => assert_eq(@cc.stringify(c), source)
+    Err(_) => fail("expected Ok")
   }
 }
