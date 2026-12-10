@@ -2,7 +2,9 @@
 
 面向 AI Agent 与 CI 的 Conventional Commits 1.0.0 结构化理解层：把一条 Git 提交信息解析为结构化数据，给出可定位的诊断，并输出可被程序消费的 JSON。
 
-> 状态：可编译实现。已在 MoonBit `moon 0.1.20261126` / `moonc v1.0.0-rc1` 本地验证：CI 全部命令（`moon check --deny-warn`、`moon fmt --check`、`moon test --deny-warn`、`moon build`、`moon run cmd/main`）退出码均为 0；`moon test --target all` 与 `--release` 在 wasm / wasm-gc / js / native 四目标各 22/22 通过。模块名已设为 `H-WEIL/moon-conventional-commit`（三处配置一致）。
+> 状态：可编译实现 + 可用 CLI 工具（参数与 `--from-env` 输入；stdin 与 `--file` 暂未接入，见 CLI 章节）。已在 MoonBit `moon 0.1.20261126` / `moonc v1.0.0-rc1` 本地验证了检查、格式、测试、构建、demo 和两个示例，均通过；`moon test --target all` 在 wasm / wasm-gc / js / native 四目标各 101/101 通过。GitHub Actions 的运行结果按对应提交 SHA 核验。模块名为 `H-WEIL/moon-conventional-commit`（三处配置一致）。
+
+> **许可与署名**：项目自身为 Apache-2.0（`LICENSE`）；`test/official_test.mbt` 引用的规范示例按 CC BY 3.0 使用，完整署名与许可正文见仓库根目录 **`THIRD_PARTY_LICENSES.md`**。
 
 ## 为什么做这个
 
@@ -12,7 +14,7 @@ MoonBit 生态已有 trailer 解析（`bit_trailers`）与发布工具（`moon-r
 
 - **L0 核心解析**：header / body / footer / breaking 判定。
 - **L1 结构化诊断**：错误带行号、列号、偏移、期望 token、实际片段、修复建议。
-- **L2 规范一致性**：官方 8 类示例（含多段 body + 多 footer）+ 属性测试 + `CONFORMANCE.md`。
+- **L2 规范一致性**：8 个规范示例测试夹具（1 例逐字引用、4 例改写、3 例自撰；含多段 body + 多 footer）+ 属性测试 + `CONFORMANCE.md`。
 - **L3 Agent-ready（可裁剪）**：JSON 输出；Skill 封装作为加分层，未完成不影响主线。
 
 ## 快速开始
@@ -21,11 +23,21 @@ MoonBit 生态已有 trailer 解析（`bit_trailers`）与发布工具（`moon-r
 # 1. 模块名已设为 H-WEIL/moon-conventional-commit（三处配置一致）
 # 2. 三条验收命令（已本地验证通过）
 moon check --deny-warn
-moon test --deny-warn       # 22 个测试
+moon test --deny-warn       # 101 个测试
 moon build
 
-# 3. 运行示例
-moon run cmd/main
+# 3. 一键运行可运行原型（无需输入，展示解析 / 破坏性判定 / JSON / 归一化）
+moon run cmd/main -- demo
+
+# 4. 运行 CLI
+moon run cmd/main -- parse "feat(api): add endpoint"
+moon run cmd/main -- lint "fix: resolve error"
+moon run cmd/main -- format "feat:  add api"
+
+# 5. 构建 native 可执行文件
+moon build --target native
+# Windows: .\_build\native\debug\build\cmd\main\main.exe --help
+# Linux/macOS: ./_build/native/debug/build/cmd/main/main --help
 ```
 
 项目零外部依赖：JSON 用字符串拼接，属性测试用确定性用例集。如需接入 quickcheck，运行 `moon add moonbitlang/core/quickcheck`。
@@ -36,23 +48,47 @@ moon run cmd/main
 moon-conventional-commit/
 ├── moon.mod / moon.pkg      # 模块与根包声明（当前工具链为 moon.pkg，非 JSON）
 ├── *.mbt                    # 根包源码：types / diagnostic / header / body / footer / parse / json
-├── test/*_test.mbt          # 测试：official / breaking / edge / property
+├── cli/                     # CLI 纯逻辑包（可测试，不依赖平台 API）
+├── test/*_test.mbt          # 测试：official / breaking / edge / property / expanded / regression / library_api
+├── examples/                # 集成示例：git-hooks / github-actions / semver / library-usage
 ├── cmd/main/                # 可执行入口，moon run cmd/main
 ├── .github/workflows/ci.yml
-├── LICENSE / README.md / DEVLOG.md / CONFORMANCE.md / SKILL.md
+├── LICENSE / README.md / DEVLOG.md / DEVELOPMENT.md / CONFORMANCE.md / SKILL.md
+├── THIRD_PARTY_LICENSES.md / CHANGELOG.md / PUBLISH_PREP.md / POST_REGISTRATION_REPORT.md
 └── .gitattributes / .gitignore
 ```
 
 ## API 一览
+
+以下为面向使用者的核心 API；源码中另有诊断构造、footer 分词等 `pub` 辅助函数供扩展与测试使用，完整清单以源码为准。
 
 ```text
 parse(message : String) -> Result[Commit, ParseError]
 is_breaking(c : Commit) -> Bool
 stringify(c : Commit) -> String
 to_json_string(c : Commit) -> String        // L3
+is_valid(message : String) -> Bool          // 便捷校验
+footers_of(c : Commit) -> Array[Footer]     // 便捷访问
+breaking_description(c : Commit) -> String? // 破坏性 footer 的 value（仅 ! 标记时为 None）
 ParseError::diagnostic(self) -> Diagnostic  // L1
 Diagnostic::render(self) -> String          // L1
 ```
+
+## CLI 命令
+
+- `parse <message> [--json]`：解析并输出结构化结果或 JSON；`--json` 仅本子命令支持
+- `lint <message>`：校验规范性，失败退出码 1
+- `format <message>`：输出规范化提交文本
+- `demo`：无需输入的一键可运行原型，展示解析、破坏性判定、JSON 与归一化
+- `--help` / `--version`：帮助与版本
+- `--from-env`：从 `MOON_CC_MESSAGE` 环境变量读取消息
+  - 与位置参数同时给出时，**环境变量优先**，位置参数中的消息词被丢弃（子命令与其它选项保留）
+  - 指定 `--from-env` 但环境变量未设置时，按参数错误处理（退出码 2），不报“提交信息不能为空”
+  - 在 `lint` / `format` 上给出 `--json` 属参数错误（退出码 2），不会静默忽略
+
+退出码：0 成功，1 提交信息不合规，2 参数错误或运行异常。
+
+**输入方式**。CLI 接受位置参数或 `--from-env` 指定的环境变量。目前提供的是字符串输入，stdin 和文件读取尚未接入。
 
 ## 诊断示例
 
@@ -61,11 +97,11 @@ Diagnostic::render(self) -> String          // L1
 错误：UnclosedScope
 位置：第 1 行第 5 列，偏移 4（指向未闭合的 `(`）
 期望：)
-实际：（空）
+实际：(api
 建议：scope 必须用圆括号闭合，例如：feat(api): add api
 ```
 
-> 以上为本地实测输出：`line 1, column 5, offset 4: expected ), got . scope 必须用圆括号闭合，例如：feat(api): add api`。诊断定位指向 scope 起始的 `(`，实际片段字段为空（未捕获到冒号字符），属已知的精度限制，不影响验收。
+> 以上为本地实测输出：`line 1, column 5, offset 4: expected ), got (api. scope 必须用圆括号闭合，例如：feat(api): add api`。诊断定位指向 scope 起始的 `(`，`actual` 字段为未闭合的 scope 起始片段 `(api`（即 `(` 之后、遇到冒号前的字符），不指向缺失的 `)`，属已知的精度限制。
 
 ## 明确不做
 
@@ -77,9 +113,19 @@ Diagnostic::render(self) -> String          // L1
 
 本项目依据 **Conventional Commits 1.0.0** 规范实现：<https://www.conventionalcommits.org/en/v1.0.0/>
 
-规范文本版权归 conventional-changelog 项目，按 **CC BY 3.0** 引用。本项目未复制规范原文，仅按公开规范自行实现，测试夹具中的示例句用于规范一致性验证。
+规范 Examples 章节中的提交信息示例版权归 Conventional Changelog（GitHub 组织 `conventional-commits`），按 **CC BY 3.0** 引用。
+项目在 `test/official_test.mbt` 中用 8 个测试夹具验证规范一致性：其中 1 例（"多段 body + 多 footer"）
+逐字取自规范原文，4 例为规范示例的改写（简化短语或追加 footer），另 3 例为项目按规范语法自撰的测试输入
+（规范官网 Examples 无对应原文，亦未取自其他第三方文档）。逐例来源见 `THIRD_PARTY_LICENSES.md`。
 
-> 署名口径（CC BY 3.0）来自第三方索引，官网页面未直接显示许可证字段；**待 12/10 官方直播确认**（当前日期 12/5，直播尚未举行），最终以赛事章程与规范方声明为准。
+- **第三方许可与完整署名**：见 `THIRD_PARTY_LICENSES.md`（含作者、作品名、来源 URI、改动说明与许可正文）。
+- **许可 URI**：<https://creativecommons.org/licenses/by/3.0/>
+- **许可正文**：<https://creativecommons.org/licenses/by/3.0/legalcode>
+
+项目自身源码、诊断、CLI 与文档撰写不适用上述第三方许可，仍为 Apache-2.0（见 `LICENSE`）。
+
+> 说明：Conventional Commits 官网页脚声明「License / Creative Commons - CC BY 3.0」并链接至许可 URI；
+> 本项目已按该许可随源码提供完整署名与许可正文。如规范方另有声明，以其声明为准。
 
 ## 相关工作的边界
 
@@ -91,8 +137,9 @@ Diagnostic::render(self) -> String          // L1
 
 ## 验收自检
 
-见 `CONFORMANCE.md`（规范一致性）与方案 v6 的六条验收对照表。验收材料含：仓库链接、自检表、`moon check/test/build` 输出、README 复现说明、LICENSE 与署名、一致性报告、提交记录。
+见 `CONFORMANCE.md`（规范一致性）与方案 v6 的六条验收对照表。其中「AI 可解释」一条见
+`DEVELOPMENT.md`（开发历程、AI 使用边界、既有工作借鉴与取舍、已知不足）。验收材料含：仓库链接、自检表、`moon check/test/build` 输出、README 复现说明、LICENSE 与署名、一致性报告、提交记录。
 
 ## 许可
 
-Apache-2.0，见 `LICENSE`。
+项目代码 © 2026 H-WEIL，适用 Apache-2.0。第三方示例的署名与许可见 `THIRD_PARTY_LICENSES.md`。
