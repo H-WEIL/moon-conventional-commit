@@ -7,3 +7,8 @@ moon.mod linguist-detectable=false
 *.md text eol=lf
 *.yml text eol=lf
 *.json text eol=lf
+
+# 无扩展名的 Git Hook 示例必须为 LF：
+# 若被 autocrlf 转为 CRLF，首行变成 "#!/usr/bin/env bash\r"，在 Unix / Git Bash 下
+# 会报 "bad interpreter: No such file or directory"（已实测复现）。
+examples/git-hooks/* text eol=lf

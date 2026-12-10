@@ -1,0 +1,5 @@
+import {
+  "H-WEIL/moon-conventional-commit" @cc,
+}
+
+pkgtype(kind: "executable")

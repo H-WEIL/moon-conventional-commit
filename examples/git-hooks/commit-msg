@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Git commit-msg Hook 示例：用 moon-cc 校验提交信息。
+# 安装方式（由使用者自行决定，本脚本不自动安装）：
+#   cp examples/git-hooks/commit-msg .git/hooks/commit-msg
+#   chmod +x .git/hooks/commit-msg
+#
+# 说明：本文件为示例，不会自动修改当前仓库 .git/hooks。
+
+set -euo pipefail
+
+COMMIT_MSG_FILE="${1:-}"
+if [ -z "$COMMIT_MSG_FILE" ]; then
+  echo "commit-msg hook: missing message file" >&2
+  exit 2
+fi
+
+# 优先使用已编译的 native CLI；按平台依次探测（Windows 带 .exe，Unix 无后缀）
+CLI=""
+for candidate in \
+  "./_build/native/debug/build/cmd/main/main.exe" \
+  "./_build/native/debug/build/cmd/main/main"; do
+  if [ -x "$candidate" ]; then
+    CLI="$candidate"
+    break
+  fi
+done
+if [ -z "$CLI" ]; then
+  echo "commit-msg hook: CLI not built. Run: moon build --target native" >&2
+  exit 2
+fi
+
+# 读取完整提交信息并剥离注释行（git 默认注释符 #），保留 body 与 footer，
+# 使 BREAKING CHANGE / BREAKING-CHANGE 尾注也能被校验；仅取首行会漏判破坏性变更。
+MSG=$(grep -v '^#' "$COMMIT_MSG_FILE" 2>/dev/null | sed -e 's/[[:space:]]*$//' | cat -s || true)
+
+if [ -z "$MSG" ]; then
+  # 空消息交由 git 自身处理，本 hook 不额外阻断
+  exit 0
+fi
+
+if "$CLI" lint "$MSG" >/dev/null 2>&1; then
+  exit 0
+else
+  echo "commit message does not follow Conventional Commits:" >&2
+  echo "  $(printf '%s' "$MSG" | head -n 1)" >&2
+  "$CLI" lint "$MSG" >&2 || true
+  exit 1
+fi

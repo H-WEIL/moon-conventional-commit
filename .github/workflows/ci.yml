@@ -29,6 +29,19 @@ jobs:
         run: moon test --deny-warn
       - name: moon build
         run: moon build
+      # 验证「基础可运行」：一键原型、集成示例都必须实际跑出结果
+      - name: Run prototype demo
+        run: |
+          set -e
+          output=$(moon run cmd/main -- demo)
+          echo "$output"
+          echo "$output" | grep -q "runnable prototype"
+          echo "$output" | grep -q '"breaking":true'
+      - name: Run integration examples
+        run: |
+          set -e
+          moon run examples/library-usage
+          moon run examples/semver/cmd/main
       - name: Verify no generated artifacts are tracked
         run: |
           set -e
