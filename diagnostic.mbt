@@ -39,12 +39,27 @@ pub fn hint_missing_type() -> String {
 }
 
 ///|
+pub fn hint_invalid_type() -> String {
+  "type 必须是单个词，不能包含空白或括号，例如：feat(api): add api"
+}
+
+///|
 pub fn hint_invalid_footer() -> String {
   "footer 必须使用 ': ' 或 ' #' 分隔，例如：Refs: issue 1"
 }
 
 ///|
+pub fn hint_invalid_scope_suffix() -> String {
+  "scope 右括号后只允许紧邻的可选 '!'，且必须直接跟冒号，例如：feat(api)!: add api"
+}
+
+///|
 // 构造一个非法 footer 诊断，供上层在严格模式校验 footer 时使用。
+//
+// 说明：默认解析路径不产生 `InvalidFooter`。按项目策略，footer 位置出现的非法 token 行
+// （含空格、下划线、点号等）被判为普通 body 文本，不视为错误，以保证正文中的
+// 「This is a body: text」不被误判。因此本函数与 `InvalidFooter` 变体当前仅供
+// 调用方在自定义严格校验中使用，解析器本身不触发。
 pub fn invalid_footer_error(line_text : String, offset : Int32) -> ParseError {
   InvalidFooter(
     diag(
