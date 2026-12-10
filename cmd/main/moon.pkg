@@ -1,6 +1,7 @@
 // 可执行入口包：依赖根包。模块名须与 moon.mod 的 name 一致。
 import {
-  "H-WEIL/moon-conventional-commit" @cc,
+  "H-WEIL/moon-conventional-commit/cli",
+  "moonbitlang/core/env",
 }
 
 pkgtype(kind: "executable")

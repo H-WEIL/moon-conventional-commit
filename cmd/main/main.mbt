@@ -1,26 +1,29 @@
 ///|
-// 最小可运行示例：演示 parse / is_breaking / stringify / to_json_string。
-// 运行命令：moon run cmd/main
+// moon-cc CLI 入口：读取命令行参数，调用 CLI 逻辑层，按结果输出到 stdout/stderr 并控制退出码。
+// 运行方式：moon run cmd/main -- <command> [options] <message>
+// 构建 native 可执行文件：moon build --target native
 
 fn main {
-  let messages = [
-    "feat: add api", "fix(api): repair parser", "feat!: drop support for Node 6",
-    "feat(api)!: send an email to the customer when a product is shipped", "chore: allow a BREAKING CHANGE footer demo",
-  ]
+  let argv = @env.args()
+  // @env.args() 第 0 项为程序路径，CLI 层只处理其后的参数
+  let args = if argv.length() > 0 { argv[1:].to_owned() } else { [] }
 
-  for message in messages {
-    match @cc.parse(message) {
-      Ok(c) => {
-        println("INPUT : " + message)
-        println("KIND  : " + c.kind)
-        println(
-          "BREAK : " + (if @cc.is_breaking(c) { "true" } else { "false" }),
-        )
-        println("JSON  : " + @cc.to_json_string(c))
-        println("ROUND : " + @cc.stringify(c))
-        println("")
-      }
-      Err(e) => println("ERROR : " + e.diagnostic().render())
-    }
+  // 平台相关输入：仅在需要时读取环境变量；输入源的优先级与冲突处理在 CLI 逻辑层（dispatch_with_env）
+  let env_message = if args.contains("--from-env") {
+    @env.get_env_var("MOON_CC_MESSAGE")
+  } else {
+    None
+  }
+
+  let result = @cli.dispatch_with_env(args, env_message)
+
+  if result.is_error {
+    eprintln(result.output)
+  } else {
+    println(result.output)
+  }
+
+  if result.exit_code != 0 {
+    @env.exit(result.exit_code)
   }
 }

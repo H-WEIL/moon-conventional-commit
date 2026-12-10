@@ -1,0 +1,7 @@
+// 可执行入口：依赖 examples/semver 库包。
+// 库包保留 _test.mbt，避免主包 blackbox 测试告警。
+import {
+  "H-WEIL/moon-conventional-commit/examples/semver" @suggest,
+}
+
+pkgtype(kind: "executable")

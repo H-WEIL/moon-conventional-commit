@@ -2,7 +2,22 @@
 // L3 可裁剪层：JSON 输出。用字符串拼接，零外部依赖。
 
 ///|
+// 把码点转为 4 位十六进制（JSON \uXXXX 用）。
+// 用字符串数组查表，避免 Char 转换 API 的差异。
+fn hex4(v : Int32) -> String {
+  let table = [
+    "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "a", "b", "c", "d", "e", "f",
+  ]
+  let i0 = v / 4096 % 16
+  let i1 = v / 256 % 16
+  let i2 = v / 16 % 16
+  let i3 = v % 16
+  table[i0] + table[i1] + table[i2] + table[i3]
+}
+
+///|
 // 转义 JSON 字符串中的特殊字符。
+// 覆盖引号、反斜杠、换行、回车、制表符、退格、换页及 U+0000–U+001F 控制字符。
 fn json_escape(s : String) -> String {
   let mut out = ""
   for ch in s {
@@ -12,7 +27,16 @@ fn json_escape(s : String) -> String {
       '\n' => out = out + "\\n"
       '\r' => out = out + "\\r"
       '\t' => out = out + "\\t"
-      _ => out = out + ch.to_string()
+      '\b' => out = out + "\\b"
+      '\f' => out = out + "\\f"
+      _ => {
+        let cp = ch.to_int()
+        if cp < 32 {
+          out = out + "\\u" + hex4(cp)
+        } else {
+          out = out + ch.to_string()
+        }
+      }
     }
   }
   out

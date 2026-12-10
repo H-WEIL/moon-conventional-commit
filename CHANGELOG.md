@@ -1,0 +1,81 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
+
+## [Unreleased]
+
+### Added
+
+- CLI tool with `parse`, `lint`, `format`, `--help`, `--version` subcommands
+- JSON output mode for `parse` command (`--json`)
+- Environment-variable input mode (`--from-env` with `MOON_CC_MESSAGE`)
+- CLI exit codes: 0 success, 1 invalid message, 2 argument/runtime error
+- Convenience APIs: `is_valid`, `footers_of`, `breaking_description`
+- Git commit-msg hook example
+- GitHub Actions commit-lint example
+- Semantic version bump recommendation example
+- Third-party library usage example
+- `demo` subcommand providing a self-contained, one-command runnable prototype
+- Executable example entrypoints (`examples/library-usage`, `examples/semver/cmd/main`) runnable with `moon run`
+- CI step that actually runs `demo` and both example entrypoints
+- Expanded test suite (95 tests across 4 compile targets)
+
+### Fixed
+
+- Body text containing `: ` no longer misclassified as footer when token has spaces
+- Footer token validation now follows spec rule 9 (hyphen for whitespace, BREAKING CHANGE exception)
+- Footer continuation lines work without indentation
+- Text after a blank line following a footer is now retained in the footer value instead of
+  being dropped (spec rule 10); continuation indentation is preserved
+- `BREAKING CHANGE #...` is no longer treated as a breaking footer: spec rule 12 requires the
+  colon-and-space form. Empty-value footers such as `Refs #` are kept as body text, consistent
+  with `Refs: `
+- JSON escaping now covers `\b`, `\f` and U+0000–U+001F control characters
+- `UnclosedScope` diagnostic now includes actual fragment
+- `feat:x` (no space after colon) now rejected per spec
+- `feat!(api): x` (misplaced breaking marker) now rejected
+- Indented lines are no longer collected as both body text and footer starts (body/footer separation now uses a single predicate)
+- `stringify` now emits a blank line before the footer section, per spec rule 8 (`footer-leading-blank`)
+- `--json` is now rejected for `lint` and `format` (exit 2) instead of being silently ignored while
+  still printing plain text
+- Running only `--from-env` now reports a missing command instead of `unknown command '--from-env'`
+- `examples/github-actions/commit-lint.yml` now skips merge commits (`--no-merges`): the
+  `refs/pull/N/merge` checkout makes HEAD a merge commit whose `Merge ...` subject fails
+  Conventional Commits, so the reference workflow would have failed on every pull request.
+  It also passes the full message (`%B`) instead of the subject only.
+- Header types containing whitespace or stray parentheses (e.g. `feat api: x`, `feat): x`) are
+  now rejected: previously the whole prefix was accepted as the type and `lint` returned 0,
+  although the spec requires the type to be a single noun
+- Diagnostics with an empty `actual` now render `(empty)` instead of producing `got .`
+- A header ending with a bare colon (`feat:`) now reports `EmptyDescription` instead of
+  `MissingColonSpace`, matching the actual missing element
+- `demo` now rejects extra arguments/options with exit code 2 instead of silently ignoring them
+- Unknown `--`-prefixed CLI arguments are now rejected (exit code 2) instead of being silently dropped from the message
+- Body text placed directly after the header (no blank line) is now preserved instead of being discarded
+- Scope whitespace is now normalized (trimmed) consistently with the type field
+- `MissingColonSpace` diagnostic column is now `offset + 1`, consistent with the other four variants
+  (previously reported one column past the offending colon)
+- `--from-env` now takes precedence over positional message arguments instead of silently
+  concatenating both into a single malformed message; missing `MOON_CC_MESSAGE` yields exit code 2
+- Scope text containing nested parentheses (e.g. `feat(a(b)): x`) is now rejected instead of
+  producing an invalid header such as `feat(a(b): x` from `format`
+- A breaking marker separated from the scope by whitespace, followed by extra characters, or
+  duplicated (e.g. `feat(api)! : x`, `feat(api)!x: y`, `feat(api)!!: x`) is now rejected instead
+  of silently dropping the marker and any suffix text
+
+### Changed
+
+- Footer boundary detection moved to footer.mbt and shared with body.mbt
+- CLI logic split into independent `cli/` package; `cmd/main` is a thin entrypoint
+
+## [0.1.0] - 2026-12-06
+
+### Added
+
+- Initial Conventional Commits 1.0.0 parser
+- Structured diagnostics (6 error variants; 5 emitted by the parser, `InvalidFooter` reserved for caller-side strict validation)
+- JSON output
+- Official spec conformance report
+- 22 tests across 4 compile targets

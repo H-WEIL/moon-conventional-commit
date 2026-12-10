@@ -1,0 +1,44 @@
+# GitHub Actions 提交信息校验示例。
+# 说明：本文件为参考工作流，放在 examples/ 下，不会自动启用。
+# 若要启用，由项目负责人手动复制到 .github/workflows/。
+#
+# 依赖：需要 native CLI 构建产物，或把 moon-cc 发布为可执行包。
+
+name: commit-lint
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize]
+
+jobs:
+  lint-commits:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install MoonBit toolchain
+        uses: moonbit-community/setup-moonbit@releases/v1
+
+      - name: Build native CLI
+        run: moon build --target native
+
+      - name: Lint commit messages
+        run: |
+          # native 产物文件名因平台而异（Windows 为 main.exe，Linux/macOS 为 main）。
+          # 本示例为参考，未在远程实际运行；启用前请按目标平台确认路径。
+          CLI=$(find ./_build/native -type f \( -name main -o -name main.exe \) -perm -u+x | head -n 1)
+          if [ -z "$CLI" ]; then
+            echo "native CLI not found; check build output path" >&2
+            exit 2
+          fi
+          # --no-merges：pull_request 检出的是 refs/pull/N/merge，HEAD 是一个合并提交，
+          # 其 "Merge ..." 主题不符合 Conventional Commits；不排除会让本工作流必然失败。
+          # %B 而非 %s：按“校验提交信息”的语义传入完整消息（含 body 与 footer）；当前
+          # lint 只对 header 报错，但只传主题会让示例在被复用、扩展 footer 校验时静默漏检。
+          for sha in $(git rev-list --no-merges "origin/${{ github.base_ref }}..HEAD"); do
+            msg=$(git log -1 --format=%B "$sha")
+            echo "checking: $sha"
+            "$CLI" lint "$msg"
+          done

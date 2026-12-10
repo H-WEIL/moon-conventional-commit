@@ -1,13 +1,23 @@
 ///|
 // L2 规范一致性：Conventional Commits 1.0.0 官方示例（8 类，含多段 body + 多 footer）。
-// 规范来源见 README / CONFORMANCE.md，CC BY 3.0 署名。
+//
+// 第三方来源与署名（CC BY 3.0）：
+//   作品：Conventional Commits 1.0.0 Examples
+//   作者：Conventional Changelog（GitHub 组织 conventional-commits）
+//   来源：https://www.conventionalcommits.org/en/v1.0.0/
+//   许可：CC BY 3.0，https://creativecommons.org/licenses/by/3.0/
+//   完整署名与许可正文见仓库根目录 THIRD_PARTY_LICENSES.md。
+// 改动说明：8 例中 1 例（多段 body + 多 footer）逐字引用规范原文，4 例为规范示例的
+// 改写（简化短语或追加 footer），另 3 例（feat 无 scope / fix(core) / revert）为项目按规范
+// 语法自撰的测试输入，官网 Examples 章节无对应原文，亦未取自其他第三方文档。逐例来源见
+// 仓库根目录 THIRD_PARTY_LICENSES.md。
 
 test "official: feat with description" {
-  let r = @cc.parse("feat: add hat wobble")
+  let r = @cc.parse("feat: add greeting command")
   match r {
     Ok(c) => {
       assert_eq(c.kind, "feat")
-      assert_eq(c.description, "add hat wobble")
+      assert_eq(c.description, "add greeting command")
       assert_eq(c.breaking, false)
     }
     Err(_) => fail("expected Ok")
