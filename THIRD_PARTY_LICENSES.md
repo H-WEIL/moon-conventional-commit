@@ -49,17 +49,15 @@
 
 ### 其他引用说明（不构成正文复制）
 
-除上述 8 例测试夹具外，仓库中对该规范的引用仅限以下两类指称性使用，不复制规范正文：
+除上述 8 例测试夹具外，仓库还标明了规范名称、示例类别及变更日志的格式来源。
 
 - **作品名称**：`Conventional Commits 1.0.0`，用于标识依据的规范与履行的署名义务（README、CONFORMANCE、
   CHANGELOG、moon.mod 等处的名称提及）。
-- **示例标题**：如 `Commit message with multi-paragraph body and multiple footers`，用于在
-  `CONFORMANCE.md` 中标注测试对应的示例类别。标题为简短指称，不构成对示例内容的复制。
+- **示例类别**。`CONFORMANCE.md` 用「多段 body + 多 footer」标注对应测试。
 - **变更日志格式**：`CHANGELOG.md` 采用 **Keep a Changelog** 格式约定，并在首段按该约定的通行
   样板句声明其格式来源与语义化版本约定。该声明为格式归属说明，不复制其正文。
 
-除 `test/official_test.mbt` 第 8 例的逐字示例外，仓库内其余英文测试输入、CLI 帮助文本与文档叙述
-均为本项目自撰。
+上述 8 例包括 1 例逐字引用、4 例改写和 3 例自撰。引用与改写的来源及改动已在第 1 节逐例列明。
 
 ## 2. 署名依据（CC BY 3.0 第 4(a) / 4(b) 条节选）
 

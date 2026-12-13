@@ -23,7 +23,7 @@
 - **属性测试为何可降级**：quickcheck 需依赖与 `Arbitrary`/`Shrink` 实现；若调试受阻，用确定性用例集保证主线不被拖累，一致性报告仍成立。
 - **L3 为何可裁剪**：Skill 机制属实验功能，是否按新项目方向认定未定；JSON 输出层可独立保留，取消封装不影响验收。
 
-## 未解决与待确认
+## 2026-12-05 的待确认事项（历史记录）
 
 - 申报时有效 Commit 门槛：v6 按 12 笔准备；若直播确认更高，从申报后提交中前移。
 - 规范署名口径：CC BY 3.0 来自第三方索引，待 12/10 直播确认（当前 12/5，尚未举行）。
@@ -34,7 +34,7 @@
 
 ## 提交映射
 
-见方案 v6 的 24 笔提交计划：申报前 1–12（核心解析 + 示例），申报后 13–24（footer、测试、一致性、CI、文档、加分层）。
+原计划分两阶段提交。实际在 12 月 6 日将前 24 笔集中导入到 `4403a29`。后续四组修订通过 PR #1 合入。
 
 ## 后续开发阶段（2026-12-06）
 
@@ -450,3 +450,10 @@
 - 正文和尾注共用一个段落边界。REPRO21–REPRO24 覆盖正文丢失、尾注续行重复、段落内标签和破坏性误判，并验证格式化后重新解析的结果。
 - SemVer 示例按大小写不敏感的方式匹配类型。GitHub Actions 示例指向上游 `releases/v1`。CLI demo 展示带续行的尾注值。
 - 候选版 `check`、`fmt --check`、构建、CLI 和两条可执行示例通过。四目标 debug 与 release 各通过 101 项。候选版 GitHub Actions 运行待在公开提交上核验。
+
+## 2026-12-14 公开版复核与示例修正
+
+- [PR #1](https://github.com/H-WEIL/moon-conventional-commit/pull/1) 已于 12 月 11 日合入 `71ed02b`。[同一提交的 CI](https://github.com/H-WEIL/moon-conventional-commit/actions/runs/48603871145) 通过。从该提交重新检出后，四个目标的 debug 和 release 各通过 101 项测试。
+- 用 `lint "fix:no space"` 分别调用两个名为 `main` 的构建产物，CLI 返回 1，SemVer 示例返回 0。修订后的工作流示例指定 `cmd/main` 产物，并按 PR 事件记录的两个提交 SHA 读取范围。示例仍在 `examples/` 下。
+- 在隔离副本用 Git Bash 运行示例中的校验步骤。PR #1 的四笔提交全部通过。临时构造的 `fix:missing space` 被拦截，诊断指向第 1 行第 4 列。无效提交范围使步骤失败。临时测试对象仅存在于隔离副本中。
+- 新项目验收按[赛事章程第 5.1 节](https://bxup9uklfcb.feishu.cn/wiki/Dx4Bwd6D1i3GfHkajQCcF7SznEd)准备 mooncakes.io 发布。打包和安装复核见 `PUBLISH_PREP.md`。

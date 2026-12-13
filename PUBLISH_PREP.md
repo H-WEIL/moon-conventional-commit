@@ -39,7 +39,7 @@ keywords = ["conventional-commits", "parser", "ci", "agent", "diagnostics"]
 - [x] DEVLOG.md：开发记录
 - [x] SKILL.md：工具调用说明
 - [x] 无外部运行时依赖（CLI 依赖 core/env）
-- [ ] 发布前清理 `_build/` 与 `*.mbti`（当前本地存在，已被 `.gitignore` 排除，不纳入版本控制）
+- [ ] 发布前用 `moon package --list` 核对文件，确认包含 `LICENSE`、`THIRD_PARTY_LICENSES.md`、`README.md` 和源码，排除 `_build/` 与 `*.mbti`。
 
 ## 本地发布前验证命令
 
@@ -50,18 +50,18 @@ moon test --target all
 moon fmt --check
 moon build
 moon build --target native
+moon package --list
+moon package
 ```
 
-2026-12-10 候选版实测结果为 101/101 测试在 wasm / wasm-gc / js / native 四目标通过（debug 与 release 均通过）。
+2026-12-14 在 `71ed02b` 上复测，wasm、wasm-gc、js、native 的 debug 和 release 均通过 101 项测试。用 `moon package` 生成的 0.1.0 压缩包包含 43 个文件，已核对项目许可证、第三方署名、源码及测试夹具。注册表预检仍需登录。
 
 ## 仍需项目负责人完成的步骤
 
-1. 审查本地修改，决定提交分组
-2. 执行 `git add` / `git commit`（本阶段未执行）
-3. 推送到 GitHub（本阶段未执行）
-4. 登录 Mooncakes 账号
-5. 按 Mooncakes 流程发布包
-6. 验证发布后的包可被第三方依赖
+1. 确定验收版本，记录公开提交 SHA 和同一提交的 CI 结果，核对模块名、版本和更新记录。
+2. 使用有权发布 `H-WEIL` 命名空间的账号运行 `moon login`，登录后执行 `moon publish --dry-run`。
+3. 预检通过后，由负责人执行 `moon publish` 并保留版本页面链接。
+4. 在空白消费项目中添加所发布的版本，导入根包，调用 `parse` 验证标题及破坏性变更标记。保存安装和运行结果。
 
 ## 已知限制
 
