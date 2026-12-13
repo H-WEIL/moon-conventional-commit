@@ -8,19 +8,22 @@
 
 ## 为什么做这个
 
-MoonBit 生态已有 trailer 解析（`bit_trailers`）与发布工具（`moon-release`、`moonset`），但没有独立的「提交信息结构化理解」层。本项目补的是解析 + 诊断 + Agent 可消费输出，不碰版本计算、changelog 生成与 git IO，与现有包互补。
+发布工具、Git 钩子和 Agent 都需要读取提交信息。这个库把标题、正文和尾注解析为同一个 `Commit`，调用方可以读取类型、作用域和破坏性变更标记，也可以在解析失败时获取错误位置和修复建议。
 
 ## 能力
 
 - **L0 核心解析**：header / body / footer / breaking 判定。
 - **L1 结构化诊断**：错误带行号、列号、偏移、期望 token、实际片段、修复建议。
 - **L2 规范一致性**：8 个规范示例测试夹具（1 例逐字引用、4 例改写、3 例自撰；含多段 body + 多 footer）+ 属性测试 + `CONFORMANCE.md`。
-- **L3 Agent-ready（可裁剪）**：JSON 输出；Skill 封装作为加分层，未完成不影响主线。
+- **CLI 输出**。`parse --json` 成功时向标准输出写入 JSON。解析失败时向标准错误写入文本诊断，退出码为 1。
 
 ## 快速开始
 
 ```bash
-# 1. 模块名已设为 H-WEIL/moon-conventional-commit（三处配置一致）
+# 1. 安装 MoonBit 工具链后获取源码
+git clone https://github.com/H-WEIL/moon-conventional-commit.git
+cd moon-conventional-commit
+
 # 2. 三条验收命令（已本地验证通过）
 moon check --deny-warn
 moon test --deny-warn       # 101 个测试
@@ -30,7 +33,7 @@ moon build
 moon run cmd/main -- demo
 
 # 4. 运行 CLI
-moon run cmd/main -- parse "feat(api): add endpoint"
+moon run cmd/main -- parse --json "feat(api): add endpoint"
 moon run cmd/main -- lint "fix: resolve error"
 moon run cmd/main -- format "feat:  add api"
 
@@ -40,7 +43,7 @@ moon build --target native
 # Linux/macOS: ./_build/native/debug/build/cmd/main/main --help
 ```
 
-项目零外部依赖：JSON 用字符串拼接，属性测试用确定性用例集。如需接入 quickcheck，运行 `moon add moonbitlang/core/quickcheck`。
+工具链安装见 [MoonBit 官方指南](https://www.moonbitlang.com/download/)。项目使用 MoonBit 标准库，属性测试采用确定性用例集。
 
 ## 目录结构
 
@@ -129,16 +132,15 @@ Diagnostic::render(self) -> String          // L1
 
 ## 相关工作的边界
 
-- `mizchi/bit_trailers`：只解析提交信息末尾的 trailer 行，不解析 header。
-- `dijdzv/moon-release`：发布流程工具，未公开独立的提交信息解析 API。
-- `unmbt/moonset/changelog`：生成与管理 changelog，不解析提交信息。
-
-差异点：本库提供可复用的解析层、精确诊断与 Agent 可消费输出，不做发布流程。
+[`mizchi/bit_trailers`](https://mooncakes.io/docs/mizchi/bit_trailers) 处理尾注，
+[`dijdzv/moon-release`](https://mooncakes.io/docs/dijdzv/moon-release) 和
+[`unmbt/moonset`](https://mooncakes.io/docs/unmbt/moonset) 处理发布流程。
+本库可单独解析一条完整消息，调用方无需访问 Git 仓库。比如，`BREAKING CHANGE:` 出现在正文段落内部时仍属正文，
+出现在独立尾注段时会标记破坏性变更。标题里的 `feat!:` 也能设置该标记。版本决策由调用方负责。
 
 ## 验收自检
 
-见 `CONFORMANCE.md`（规范一致性）与方案 v6 的六条验收对照表。其中「AI 可解释」一条见
-`DEVELOPMENT.md`（开发历程、AI 使用边界、既有工作借鉴与取舍、已知不足）。验收材料含：仓库链接、自检表、`moon check/test/build` 输出、README 复现说明、LICENSE 与署名、一致性报告、提交记录。
+[规范一致性说明](CONFORMANCE.md) 列出条款、测试和解析边界。[开发说明](DEVELOPMENT.md) 记录技术取舍与 AI 协作方式。[发布检查清单](PUBLISH_PREP.md) 列出打包和安装验证步骤。
 
 ## 许可
 
