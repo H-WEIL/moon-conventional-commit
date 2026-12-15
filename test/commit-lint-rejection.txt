@@ -1,0 +1,1 @@
+Temporary PR fixture. The commit title intentionally omits the space after the colon to exercise the rejection path.
