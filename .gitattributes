@@ -6,6 +6,7 @@ moon.mod linguist-detectable=false
 *.mbt text eol=lf
 *.md text eol=lf
 *.yml text eol=lf
+*.sh text eol=lf
 *.json text eol=lf
 
 # 无扩展名的 Git Hook 示例必须为 LF：

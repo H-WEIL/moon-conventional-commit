@@ -129,5 +129,5 @@ Conventional Commits 在工程里被使用的方式有两类。第一类是**人
 - 规范条款与测试映射：`CONFORMANCE.md`
 - 第三方署名与许可正文：`THIRD_PARTY_LICENSES.md`
 - 缺陷回归用例：`test/regression_test.mbt`（23 条 `REPRO` 用例，编号 `REPRO1`–`REPRO24`，跳过 `REPRO12`）
-- 申报后新增用例见 `cli/json_diagnostic_test.mbt` 和 `json_wbtest.mbt`，分别验证返回协议和特殊字符可解码。`scripts/test-cli-process.py` 校验实际进程。
+- 申报后新增用例见 `cli/json_diagnostic_test.mbt` 和 `json_wbtest.mbt`，分别验证返回协议和特殊字符可解码。`scripts/test-cli-process.py` 校验实际进程，`scripts/test-lint-pr-commits.sh` 复现 PR 检查。
 - 复现命令：`moon check --deny-warn` / `moon test --deny-warn` / `moon run cmd/main -- --help`

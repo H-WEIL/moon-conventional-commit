@@ -55,8 +55,8 @@ moon-conventional-commit/
 ├── test/*_test.mbt          # 测试：official / breaking / edge / property / expanded / regression / library_api
 ├── examples/                # 集成示例：git-hooks / github-actions / semver / library-usage
 ├── cmd/main/                # 可执行入口，moon run cmd/main
-├── .github/workflows/ci.yml
-├── scripts/                # 本地进程验证
+├── .github/workflows/      # 构建回归与 PR 提交检查
+├── scripts/                # PR 提交检查和本地进程验证
 ├── LICENSE / README.md / DEVLOG.md / DEVELOPMENT.md / CONFORMANCE.md / SKILL.md
 ├── THIRD_PARTY_LICENSES.md / CHANGELOG.md / PUBLISH_PREP.md / POST_REGISTRATION_REPORT.md
 └── .gitattributes / .gitignore
@@ -128,6 +128,12 @@ Diagnostic::render(self) -> String          // L1
 ```
 
 省略 `--json` 时，同一错误的文本诊断为 `line 1, column 5, offset 4: expected ), got (api. scope 必须用圆括号闭合，例如：feat(api): add api`。`actual` 包含从左括号到冒号前的片段 `(api`。
+
+## PR 提交检查
+
+`.github/workflows/commit-lint.yml` 从 PR 事件读取 base 和 head SHA，构建 `cmd/main` 的 native 程序，再调用 `scripts/lint-pr-commits.sh`。脚本用 `git rev-list --no-merges` 选取提交，用 `%B` 读取每笔消息的标题、正文和尾注。日志按 SHA 标出结果，最后给出汇总。检查通过、消息违规、执行异常分别对应退出码 0、1、2。
+
+本地构建后，在 Git Bash 或其他 Bash 环境运行 `bash scripts/test-lint-pr-commits.sh`，可回放本仓库前两次 PR，并在临时仓库验证拦截、跳过合并提交与执行异常。用 `python scripts/test-cli-process.py` 验证真实进程的退出码和输出流。`examples/github-actions/commit-lint.yml` 示范相同接法，依赖 `cmd/main`、`scripts/lint-pr-commits.sh` 和完整 Git 历史。
 
 ## 明确不做
 

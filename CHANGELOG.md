@@ -11,6 +11,7 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 - CLI tool with `parse`, `lint`, `format`, `--help`, `--version` subcommands
 - JSON output mode for `parse` command (`--json`)
 - Structured failure JSON on stderr for `parse --json`, with exit 1 and the existing success object preserved on stdout
+- PR commit-message workflow and local replay for the full messages of non-merge commits
 - Environment-variable input mode (`--from-env` with `MOON_CC_MESSAGE`)
 - CLI exit codes: 0 success, 1 invalid message, 2 argument/runtime error
 - Convenience APIs: `is_valid`, `footers_of`, `breaking_description`
