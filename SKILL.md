@@ -18,12 +18,17 @@ moon runwasm <包名>@<版本>
 - mooncakes.io 发布后自动构建 `.wasm`，供 `moon runwasm` 调用。
 - **本形态未实测**：`moon runwasm` 调用尚未成功执行，故本文件仅作为加分层说明，不宣称已可用。
 
-## 输入 / 输出
+## 输入与输出
 
-- 输入：一行或多行提交信息字符串。
-- 输出（`--json`）：`kind`、`scope`、`breaking`、`description`、`body`、`footers`（每项含 `token`、`separator`、`value`）。
-  注意：JSON 中**不含** `diagnostics` 字段；诊断经 `ParseError::diagnostic()` 取得，CLI 场景下写入标准错误。
-- 错误：输出结构化诊断（行、列、偏移、期望、实际、建议），不 panic。
+通过 native CLI 的 `parse --json <message>` 传入一行或多行消息。也可以加 `--from-env` 从 `MOON_CC_MESSAGE` 读取。
+
+| 退出码 | 读取方式 |
+| --- | --- |
+| 0 | 从 stdout 读取提交对象。字段为 `kind`、`scope`、`breaking`、`description`、`body`、`footers` |
+| 1 | 从 stderr 读取 `error` 对象。字段为 `type`、`line`、`column`、`offset`、`expected`、`actual`、`hint` |
+| 2 | 从 stderr 读取参数错误及用法文本 |
+
+库调用可用 `ParseError::diagnostic()` 读取诊断，用 `error_to_json_string` 序列化错误。
 
 ## 示例
 

@@ -10,6 +10,7 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 - CLI tool with `parse`, `lint`, `format`, `--help`, `--version` subcommands
 - JSON output mode for `parse` command (`--json`)
+- Structured failure JSON on stderr for `parse --json`, with exit 1 and the existing success object preserved on stdout
 - Environment-variable input mode (`--from-env` with `MOON_CC_MESSAGE`)
 - CLI exit codes: 0 success, 1 invalid message, 2 argument/runtime error
 - Convenience APIs: `is_valid`, `footers_of`, `breaking_description`
@@ -23,6 +24,9 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 - Expanded test suite (95 tests across 4 compile targets)
 
 ### Fixed
+
+- Omitting the message after `parse --json` now returns an argument error (exit 2). An explicit empty message still returns `EmptyMessage` (exit 1).
+- `--from-env` passes the environment value directly to the parser, including messages that begin with `--`.
 
 - Body text containing `: ` no longer misclassified as footer when token has spaces
 - Footer token validation now follows spec rule 9 (hyphen for whitespace, BREAKING CHANGE exception)

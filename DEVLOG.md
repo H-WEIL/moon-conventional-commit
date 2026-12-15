@@ -457,3 +457,7 @@
 - 用 `lint "fix:no space"` 分别调用两个名为 `main` 的构建产物，CLI 返回 1，SemVer 示例返回 0。修订后的工作流示例指定 `cmd/main` 产物，并按 PR 事件记录的两个提交 SHA 读取范围。示例仍在 `examples/` 下。
 - 在隔离副本用 Git Bash 运行示例中的校验步骤。PR #1 的四笔提交全部通过。临时构造的 `fix:missing space` 被拦截，诊断指向第 1 行第 4 列。无效提交范围使步骤失败。临时测试对象仅存在于隔离副本中。
 - 新项目验收按[赛事章程第 5.1 节](https://bxup9uklfcb.feishu.cn/wiki/Dx4Bwd6D1i3GfHkajQCcF7SznEd)准备 mooncakes.io 发布。打包和安装复核见 `PUBLISH_PREP.md`。
+
+## 2026-12-14 初审后离线开发
+
+- 基线 `7b92a55` 的 `parse --json` 成功时输出提交对象，解析失败时输出文本。本轮复用 `Diagnostic` 和字符串转义实现 `error` 对象。失败保留 stderr 和退出码 1，成功接口保持兼容。省略参数退出 2，显式空串归入 `EmptyMessage`。环境变量中的消息直接作为解析数据。

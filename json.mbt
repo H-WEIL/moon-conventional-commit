@@ -69,3 +69,18 @@ pub fn to_json_string(c : Commit) -> String {
 
   "{\"kind\":\"\{json_escape(c.kind)}\",\"scope\":\{scope},\"breaking\":\{breaking},\"description\":\"\{json_escape(c.description)}\",\"body\":\{body},\"footers\":\{footers_json}}"
 }
+
+///|
+/// 将解析失败序列化为带稳定错误类型、位置和修复提示的 JSON 对象。
+pub fn error_to_json_string(error : ParseError) -> String {
+  let error_type = match error {
+    EmptyMessage(_) => "EmptyMessage"
+    MissingType(_) => "MissingType"
+    MissingColonSpace(_) => "MissingColonSpace"
+    EmptyDescription(_) => "EmptyDescription"
+    UnclosedScope(_) => "UnclosedScope"
+    InvalidFooter(_) => "InvalidFooter"
+  }
+  let d = error.diagnostic()
+  "{\"error\":{\"type\":\"\{error_type}\",\"line\":\{d.line},\"column\":\{d.column},\"offset\":\{d.offset},\"expected\":\"\{json_escape(d.expected)}\",\"actual\":\"\{json_escape(d.actual)}\",\"hint\":\"\{json_escape(d.hint)}\"}}"
+}

@@ -7,3 +7,7 @@
 
 // L2 quickcheck 依赖就绪后，按工具链 moon add 的结果加入：
 //   import { "moonbitlang/core/quickcheck" } for "test"
+
+import {
+  "moonbitlang/core/json",
+} for "wbtest"
