@@ -1,3 +1,7 @@
 import {
   "H-WEIL/moon-conventional-commit" @cc,
 }
+
+import {
+  "moonbitlang/core/json",
+} for "test"

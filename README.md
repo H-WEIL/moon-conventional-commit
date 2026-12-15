@@ -2,7 +2,7 @@
 
 面向 AI Agent 与 CI 的 Conventional Commits 1.0.0 结构化理解层：把一条 Git 提交信息解析为结构化数据，给出可定位的诊断，并输出可被程序消费的 JSON。
 
-> 状态：可编译实现 + 可用 CLI 工具（参数与 `--from-env` 输入；stdin 与 `--file` 暂未接入，见 CLI 章节）。已在 MoonBit `moon 0.1.20261126` / `moonc v1.0.0-rc1` 本地验证了检查、格式、测试、构建、demo 和两个示例，均通过；`moon test --target all` 在 wasm / wasm-gc / js / native 四目标各 101/101 通过。GitHub Actions 的运行结果按对应提交 SHA 核验。模块名为 `H-WEIL/moon-conventional-commit`（三处配置一致）。
+> 模块名为 `H-WEIL/moon-conventional-commit`。使用 MoonBit `moon 0.1.20261126` / `moonc v1.0.0-rc1` 本地验证。wasm、wasm-gc、js、native 四个目标各通过 105 项测试，debug 和 release 结果一致。
 
 > **许可与署名**：项目自身为 Apache-2.0（`LICENSE`）；`test/official_test.mbt` 引用的规范示例按 CC BY 3.0 使用，完整署名与许可正文见仓库根目录 **`THIRD_PARTY_LICENSES.md`**。
 
@@ -15,7 +15,7 @@
 - **L0 核心解析**：header / body / footer / breaking 判定。
 - **L1 结构化诊断**：错误带行号、列号、偏移、期望 token、实际片段、修复建议。
 - **L2 规范一致性**：8 个规范示例测试夹具（1 例逐字引用、4 例改写、3 例自撰；含多段 body + 多 footer）+ 属性测试 + `CONFORMANCE.md`。
-- **CLI 输出**。`parse --json` 成功时向标准输出写入 JSON。解析失败时向标准错误写入文本诊断，退出码为 1。
+- **CLI 输出**。`parse --json` 成功时向标准输出写入提交对象，解析失败时向标准错误写入结构化诊断。普通 `parse`、`lint`、`format` 仍提供文本诊断。
 
 ## 快速开始
 
@@ -26,7 +26,7 @@ cd moon-conventional-commit
 
 # 2. 三条验收命令（已本地验证通过）
 moon check --deny-warn
-moon test --deny-warn       # 101 个测试
+moon test --deny-warn
 moon build
 
 # 3. 一键运行可运行原型（无需输入，展示解析 / 破坏性判定 / JSON / 归一化）
@@ -55,7 +55,8 @@ moon-conventional-commit/
 ├── test/*_test.mbt          # 测试：official / breaking / edge / property / expanded / regression / library_api
 ├── examples/                # 集成示例：git-hooks / github-actions / semver / library-usage
 ├── cmd/main/                # 可执行入口，moon run cmd/main
-├── .github/workflows/ci.yml
+├── .github/workflows/      # 构建回归与 PR 提交检查
+├── scripts/                # PR 提交检查和本地进程验证
 ├── LICENSE / README.md / DEVLOG.md / DEVELOPMENT.md / CONFORMANCE.md / SKILL.md
 ├── THIRD_PARTY_LICENSES.md / CHANGELOG.md / PUBLISH_PREP.md / POST_REGISTRATION_REPORT.md
 └── .gitattributes / .gitignore
@@ -70,6 +71,7 @@ parse(message : String) -> Result[Commit, ParseError]
 is_breaking(c : Commit) -> Bool
 stringify(c : Commit) -> String
 to_json_string(c : Commit) -> String        // L3
+error_to_json_string(error : ParseError) -> String
 is_valid(message : String) -> Bool          // 便捷校验
 footers_of(c : Commit) -> Array[Footer]     // 便捷访问
 breaking_description(c : Commit) -> String? // 破坏性 footer 的 value（仅 ! 标记时为 None）
@@ -95,6 +97,27 @@ Diagnostic::render(self) -> String          // L1
 
 ## 诊断示例
 
+先运行 `moon build --target native`。下面使用 Git Bash 或其他 Bash 环境。Windows 上使用同一路径下的 `main.exe`。
+
+```bash
+./_build/native/debug/build/cmd/main/main parse --json "feat(api: add endpoint"
+./_build/native/debug/build/cmd/main/main parse --json "feat(api): add endpoint"
+```
+
+第一条的退出码为 1，stderr 是单个错误对象，stdout 为空。
+
+```json
+{"error":{"type":"UnclosedScope","line":1,"column":5,"offset":4,"expected":")","actual":"(api","hint":"scope 必须用圆括号闭合，例如：feat(api): add api"}}
+```
+
+第二条的退出码为 0，stdout 是原有的提交对象，可以直接读取 `scope`，stderr 为空。
+
+```json
+{"kind":"feat","scope":"api","breaking":false,"description":"add endpoint","body":null,"footers":[]}
+```
+
+`error.type` 是解析错误枚举名。`line`、`column` 从 1 开始，`offset` 从 0 开始。坐标沿用库诊断，第 5 列指向 `(`。`expected`、`actual`、`hint` 保留原始字符串。省略消息返回文本帮助和退出码 2，显式空串返回 `EmptyMessage` 和退出码 1。调用方可以按退出码选择输出流和解码方式。
+
 ```text
 输入：feat(api: x
 错误：UnclosedScope
@@ -104,7 +127,13 @@ Diagnostic::render(self) -> String          // L1
 建议：scope 必须用圆括号闭合，例如：feat(api): add api
 ```
 
-> 以上为本地实测输出：`line 1, column 5, offset 4: expected ), got (api. scope 必须用圆括号闭合，例如：feat(api): add api`。诊断定位指向 scope 起始的 `(`，`actual` 字段为未闭合的 scope 起始片段 `(api`（即 `(` 之后、遇到冒号前的字符），不指向缺失的 `)`，属已知的精度限制。
+省略 `--json` 时，同一错误的文本诊断为 `line 1, column 5, offset 4: expected ), got (api. scope 必须用圆括号闭合，例如：feat(api): add api`。`actual` 包含从左括号到冒号前的片段 `(api`。
+
+## PR 提交检查
+
+`.github/workflows/commit-lint.yml` 从 PR 事件读取 base 和 head SHA，构建 `cmd/main` 的 native 程序，再调用 `scripts/lint-pr-commits.sh`。脚本用 `git rev-list --no-merges` 选取提交，用 `%B` 读取每笔消息的标题、正文和尾注。日志按 SHA 标出结果，最后给出汇总。检查通过、消息违规、执行异常分别对应退出码 0、1、2。
+
+本地构建后，在 Git Bash 或其他 Bash 环境运行 `bash scripts/test-lint-pr-commits.sh`，可回放本仓库前两次 PR，并在临时仓库验证拦截、跳过合并提交与执行异常。用 `python scripts/test-cli-process.py` 验证真实进程的退出码和输出流。`examples/github-actions/commit-lint.yml` 示范相同接法，依赖 `cmd/main`、`scripts/lint-pr-commits.sh` 和完整 Git 历史。
 
 ## 明确不做
 

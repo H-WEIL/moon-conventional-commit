@@ -1,14 +1,11 @@
-# GitHub Actions 提交信息校验示例。
-# 说明：本文件为参考工作流，放在 examples/ 下，不会自动启用。
-# 若要启用，由项目负责人手动复制到 .github/workflows/。
-#
-# 适用于本仓库的目录结构，在 Ubuntu 上构建并运行 cmd/main。
+# 示例依赖 scripts/lint-pr-commits.sh 和 cmd/main。
+# 本仓库已启用同名工作流，其他仓库接入时只需启用一份。
 
 name: commit-lint
 
 on:
   pull_request:
-    types: [opened, reopened, edited, synchronize]
+    types: [opened, reopened, synchronize, edited]
 
 permissions:
   contents: read
@@ -21,31 +18,16 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install MoonBit toolchain
-        uses: moonbit-community/setup-moonbit@releases/v1
+      - name: Install MoonBit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
 
       - name: Build native CLI
         run: moon build --target native
 
-      - name: Lint commit messages
+      - name: Lint each non-merge commit
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          set -euo pipefail
-          # SemVer 示例也会生成名为 main 的程序。只运行 cmd/main 的构建产物。
-          CLI=./_build/native/debug/build/cmd/main/main
-          if [ ! -x "$CLI" ] && [ -x "$CLI.exe" ]; then
-            CLI="$CLI.exe"
-          fi
-          if [ ! -x "$CLI" ]; then
-            echo "missing executable: $CLI" >&2
-            exit 2
-          fi
-          # 用事件中的提交范围，读取失败时让步骤失败。%B 包含标题、正文和尾注。
-          commits=$(git rev-list --no-merges "$BASE_SHA..$HEAD_SHA")
-          for sha in $commits; do
-            msg=$(git log -1 --format=%B "$sha")
-            echo "checking: $sha"
-            "$CLI" lint "$msg"
-          done
+        run: bash scripts/lint-pr-commits.sh

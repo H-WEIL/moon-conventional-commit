@@ -22,7 +22,7 @@ pub fn help_text() -> String {
   "  --help    Show this help\n" +
   "  --version Show version\n\n" +
   "OPTIONS:\n" +
-  "  --json        Output JSON (parse command)\n" +
+  "  --json        Output JSON for parse: stdout on success, stderr on parse failure\n" +
   "  --from-env    Read message from MOON_CC_MESSAGE environment variable\n" +
   "\n" +
   "EXAMPLES:\n" +
@@ -85,7 +85,12 @@ fn run_parse(args : ArrayView[String], message : String) -> CliResult {
       } else {
         ok(render_human(c))
       }
-    Err(e) => err(e.diagnostic().render(), 1)
+    Err(e) =>
+      if want_json {
+        err(@cc.error_to_json_string(e), 1)
+      } else {
+        err(e.diagnostic().render(), 1)
+      }
   }
 }
 
@@ -172,15 +177,7 @@ pub fn dispatch_with_env(
       if args.length() == 0 || args[0] == "--from-env" {
         return err("error: missing command\n" + help_text(), 2)
       }
-      let out : Array[String] = []
-      out.push(args[0])
-      for a in args[1:] {
-        if a.has_prefix("--") && a != "--from-env" {
-          out.push(a)
-        }
-      }
-      out.push(msg)
-      dispatch(out)
+      dispatch_message(args, Some(msg))
     }
   }
 }
@@ -188,6 +185,11 @@ pub fn dispatch_with_env(
 ///|
 // 命令分发：args 为不含程序路径的参数数组。
 pub fn dispatch(args : Array[String]) -> CliResult {
+  dispatch_message(args, None)
+}
+
+///|
+fn dispatch_message(args : Array[String], env_message : String?) -> CliResult {
   if args.length() == 0 {
     return err("error: missing command\n" + help_text(), 2)
   }
@@ -242,7 +244,18 @@ pub fn dispatch(args : Array[String]) -> CliResult {
         2,
       )
     }
-    let message = words.join(" ")
+    let message = match env_message {
+      Some(msg) => msg
+      None => {
+        if words.length() == 0 {
+          return err(
+            "error: missing message for " + cmd + "\n" + help_text(),
+            2,
+          )
+        }
+        words.join(" ")
+      }
+    }
     if cmd == "parse" {
       return run_parse(args[1:], message)
     }

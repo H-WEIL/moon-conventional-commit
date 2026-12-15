@@ -1,7 +1,7 @@
 # CONFORMANCE：规范一致性报告
 
 > 依据 Conventional Commits 1.0.0 规范，逐条列出规范条款、对应测试与状态。
-> **验证状态：101/101 测试通过**（MoonBit `moon 0.1.20261126` / `moonc v1.0.0-rc1`，2026-12-10 候选版复验；四目标各 101/101，debug 与 release 均通过）。
+> **2026-12-14 本地候选版验证**。MoonBit `moon 0.1.20261126` / `moonc v1.0.0-rc1`，wasm、wasm-gc、js、native 在 debug 和 release 下各通过 105 项测试。
 
 ## 规范条款与测试映射
 
@@ -57,6 +57,7 @@ moon build
 - **破坏性归一化**：`breaking` 为 true 时 `stringify` 统一在 header 输出 `!`，包括仅由 `BREAKING CHANGE` footer 标记的情况（`feat: x` + footer → `feat!: x` + footer）。语义不变，目的是让归一化结果显式携带破坏性标记。
 - **header 后省略空行**。宽松模式从 header 后第一行开始处理。首行是合法 footer 时，后续内容属于 footer 段。首行是普通正文时，保留首段和后续正文段落（REPRO13、REPRO21、REPRO22）。
 - **CLI 选项**：`--json` 仅 `parse` 支持，`--from-env` 三个子命令通用；在 `lint` / `format` 上给出 `--json` 按参数错误处理（退出码 2），不静默忽略；其余 `--` 开头参数按未知选项报错（退出码 2），不静默丢弃消息中的词；单参数消息内部的 `--` 词完整保留。
+- **结构化诊断**。这是项目 CLI 接口。`parse --json` 对解析失败写出 `error` 对象到 stderr 并退出 1，省略消息则退出 2。覆盖见 `cli/json_diagnostic_test.mbt`、`json_wbtest.mbt` 和 `scripts/test-cli-process.py`。
 - **Footer value 非空**：`Refs: ` 与 `Refs #`（空 value）按项目策略视为普通 body 文本，不生成 footer，避免无信息的空尾注。
 - **破坏性 footer 分隔符**：按规范第 12 条，`BREAKING CHANGE` / `BREAKING-CHANGE` 仅接受「冒号 + 空格」；`BREAKING CHANGE #1` 这类 ` #` 形式不构成 footer，按 body 保留（回归用例 REPRO18）。
 - **空 scope**：`feat(): x` 解析为 `scope = Some("")`，规范未明确禁止。

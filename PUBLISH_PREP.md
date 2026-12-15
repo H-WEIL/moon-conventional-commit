@@ -6,7 +6,7 @@
 ## 包结构确认
 
 - **库包**：`H-WEIL/moon-conventional-commit`（根包）
-  - 公开 API：`parse`、`is_breaking`、`stringify`、`to_json_string`、`is_valid`、`footers_of`、`breaking_description`、`ParseError::diagnostic`、`Diagnostic::render`
+  - 公开 API：`parse`、`is_breaking`、`stringify`、`to_json_string`、`error_to_json_string`、`is_valid`、`footers_of`、`breaking_description`、`ParseError::diagnostic`、`Diagnostic::render`
 - **CLI 逻辑包**：`H-WEIL/moon-conventional-commit/cli`
   - 纯逻辑，可测试，不依赖平台 API
 - **可执行入口**：`H-WEIL/moon-conventional-commit/cmd/main`
@@ -55,6 +55,8 @@ moon package
 ```
 
 2026-12-14 在 `71ed02b` 上复测，wasm、wasm-gc、js、native 的 debug 和 release 均通过 101 项测试。用 `moon package` 生成的 0.1.0 压缩包包含 43 个文件，已核对项目许可证、第三方署名、源码及测试夹具。注册表预检仍需登录。
+
+申报后候选包使用 `moon package --frozen`。在仓库外解压 ZIP，将解压模块与全新消费者加入同一个 `moon.work`，再在消费者目录运行 `moon run --frozen --target wasm .`。用公开 API 验证解析、正文与尾注判定和错误序列化。归档清单、哈希及复测步骤见本地离线开发验收报告。注册表安装使用下节流程验证。
 
 ## 仍需项目负责人完成的步骤
 
