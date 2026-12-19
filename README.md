@@ -19,6 +19,35 @@
 
 ## 快速开始
 
+### 在自己的MoonBit项目中使用
+
+在项目根目录添加依赖。
+
+```bash
+moon add H-WEIL/moon-conventional-commit@0.1.0
+```
+
+在调用方的 `moon.pkg` 中导入根包。如果已有 `import` 块，将这一项并入其中。
+
+```moonbit
+import {
+  "H-WEIL/moon-conventional-commit" @cc,
+}
+```
+
+在可执行包的 `main.mbt` 中解析消息。成功时读取作用域，失败时输出带位置和修复建议的 JSON。
+
+```moonbit
+fn main {
+  match @cc.parse("feat(api): add endpoint") {
+    Ok(commit) => println(commit.scope.unwrap_or("global"))
+    Err(error) => println(@cc.error_to_json_string(error))
+  }
+}
+```
+
+### 从源码构建与测试
+
 ```bash
 # 1. 安装 MoonBit 工具链后获取源码
 git clone https://github.com/H-WEIL/moon-conventional-commit.git
