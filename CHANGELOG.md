@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file.
 
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
 
-## [Unreleased]
+## [0.1.0] - 2026-12-19
 
 ### Added
 
@@ -22,7 +22,7 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 - `demo` subcommand providing a self-contained, one-command runnable prototype
 - Executable example entrypoints (`examples/library-usage`, `examples/semver/cmd/main`) runnable with `moon run`
 - CI step that actually runs `demo` and both example entrypoints
-- Expanded test suite (95 tests across 4 compile targets)
+- Expanded the test suite to 105 tests per target (wasm, wasm-gc, js and native), all passing in both debug and release builds.
 
 ### Fixed
 
@@ -72,10 +72,10 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ### Changed
 
-- Footer boundary detection moved to footer.mbt and shared with body.mbt
+- The parser uses `find_footer_start` in `body.mbt` to split the body and footers at a single shared boundary.
 - CLI logic split into independent `cli/` package; `cmd/main` is a thin entrypoint
 
-## [0.1.0] - 2026-12-06
+## Initial prototype - 2026-12-06
 
 ### Added
 
