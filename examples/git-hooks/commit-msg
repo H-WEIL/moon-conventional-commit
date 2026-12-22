@@ -31,18 +31,26 @@ fi
 
 # 读取完整提交信息并剥离注释行（git 默认注释符 #），保留 body 与 footer，
 # 使 BREAKING CHANGE / BREAKING-CHANGE 尾注也能被校验；仅取首行会漏判破坏性变更。
-MSG=$(grep -v '^#' "$COMMIT_MSG_FILE" 2>/dev/null | sed -e 's/[[:space:]]*$//' | cat -s || true)
+# sed 过滤完全部注释仍会成功，读取错误则由 pipefail 保留。
+if [[ ! -f "$COMMIT_MSG_FILE" ]] ||
+   ! MSG=$(sed -e '/^#/d' -e 's/[[:space:]]*$//' < "$COMMIT_MSG_FILE" | cat -s); then
+  printf 'commit-msg hook: cannot read %s\n' "$COMMIT_MSG_FILE" >&2
+  exit 2
+fi
 
 if [ -z "$MSG" ]; then
   # 空消息交由 git 自身处理，本 hook 不额外阻断
   exit 0
 fi
 
-if "$CLI" lint "$MSG" >/dev/null 2>&1; then
-  exit 0
-else
+# 与PR检查一致，将以 -- 开头的标题作为消息内容传递。
+status=0
+diagnostic=$(MOON_CC_MESSAGE="$MSG" "$CLI" lint --from-env 2>&1) || status=$?
+if [[ $status == 1 ]]; then
   echo "commit message does not follow Conventional Commits:" >&2
-  echo "  $(printf '%s' "$MSG" | head -n 1)" >&2
-  "$CLI" lint "$MSG" >&2 || true
+  printf '  %s\n%s\n' "${MSG%%$'\n'*}" "$diagnostic" >&2
   exit 1
+elif [[ $status != 0 ]]; then
+  printf 'commit-msg hook: CLI failed (exit %s)\n%s\n' "$status" "$diagnostic" >&2
+  exit 2
 fi
