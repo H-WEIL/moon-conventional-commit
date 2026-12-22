@@ -68,8 +68,10 @@ moon run cmd/main -- format "feat:  add api"
 
 # 5. 构建 native 可执行文件
 moon build --target native
-# Windows: .\_build\native\debug\build\cmd\main\main.exe --help
-# Linux/macOS: ./_build/native/debug/build/cmd/main/main --help
+# Bash下按实际生成的文件名选择程序
+cli=./_build/native/debug/build/cmd/main/main
+if [ -x "$cli.exe" ]; then cli="$cli.exe"; fi
+"$cli" --help
 ```
 
 工具链安装见 [MoonBit 官方指南](https://www.moonbitlang.com/download/)。项目使用 MoonBit 标准库，属性测试采用确定性用例集。
@@ -126,11 +128,13 @@ Diagnostic::render(self) -> String          // L1
 
 ## 诊断示例
 
-先运行 `moon build --target native`。下面使用 Git Bash 或其他 Bash 环境。Windows 上使用同一路径下的 `main.exe`。
+先运行 `moon build --target native`。以下命令适用于Git Bash或其他Bash环境，按实际构建产物选择文件名。
 
 ```bash
-./_build/native/debug/build/cmd/main/main parse --json "feat(api: add endpoint"
-./_build/native/debug/build/cmd/main/main parse --json "feat(api): add endpoint"
+cli=./_build/native/debug/build/cmd/main/main
+if [ -x "$cli.exe" ]; then cli="$cli.exe"; fi
+"$cli" parse --json "feat(api: add endpoint"
+"$cli" parse --json "feat(api): add endpoint"
 ```
 
 第一条的退出码为 1，stderr 是单个错误对象，stdout 为空。

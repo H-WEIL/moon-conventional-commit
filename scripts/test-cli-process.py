@@ -7,8 +7,12 @@ from pathlib import Path
 
 
 def main():
-    exe = "main.exe" if os.name == "nt" else "main"
-    cli = Path("_build/native/debug/build/cmd/main", exe).resolve(strict=True)
+    build = Path("_build/native/debug/build/cmd/main")
+    cli = next((p for p in (build / "main.exe", build / "main")
+                if p.is_file() and os.access(p, os.X_OK)), None)
+    if cli is None:
+        raise SystemExit(f"No executable in {build}. Run moon build --target native")
+    cli = cli.resolve()
     clean_env = dict(os.environ)
     clean_env.pop("MOON_CC_MESSAGE", None)
 

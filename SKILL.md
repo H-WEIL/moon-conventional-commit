@@ -4,7 +4,7 @@
 
 ## 从仓库根目录运行
 
-以下命令使用Bash。在Windows的Git Bash下选择同一目录中的 `main.exe`。
+以下命令使用Bash，在CLI构建目录中检查 `main.exe` 和 `main`。
 
 ```bash
 moon build --target native

@@ -475,3 +475,4 @@
 - [#6](https://github.com/H-WEIL/moon-conventional-commit/issues/6) 在标题前加两个空格，旧版仍给出偏移4。先用REPRO25和进程测试复现，再用类型裁剪前后的长度差还原原始位置。修复后偏移6，第7列。文本和JSON结果一致。
 - [#7](https://github.com/H-WEIL/moon-conventional-commit/issues/7) 过滤管道曾忽略文件读取失败。改用sed过滤注释，保留读取失败状态。现在不存在的文件返回2，可读的空文件和纯注释文件返回0。标题通过环境变量传入，避免被当作CLI选项。
 - native CLI和Hook测试加入CI。0.1.1本地候选版四目标的调试和发布模式各通过106项测试。AI参与复现、实现、测试、文档整理和发布检查。
+- [PR #8的首次CI](https://github.com/H-WEIL/moon-conventional-commit/actions/runs/51010065030)在Linux上通过了106项测试，但新增的进程测试假定可执行文件名为 `main`，因找不到文件而中止。改为在 `cmd/main` 构建目录中检查 `main.exe` 和 `main`，并同步更新调用示例。
