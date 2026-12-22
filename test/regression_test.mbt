@@ -430,3 +430,19 @@ test "REPRO24 breaking label in prose needs a footer boundary" {
     "feat!: x\n\nSetup instructions\n\nBREAKING CHANGE: sample heading",
   )
 }
+
+///|
+test "REPRO25 misplaced bang uses the original header position" {
+  for prefix in ["", "  ", "\t", " \t "] {
+    let message = prefix + "feat!(api): x"
+    guard @cc.parse(message) is Err(error) else { fail("accepted " + message) }
+    let d = error.diagnostic()
+    assert_eq(d.line, 1)
+    assert_eq(d.offset, prefix.length() + 4)
+    assert_eq(d.column, prefix.length() + 5)
+    assert_eq(d.expected, "! after type/scope")
+    let valid = @cc.parse(prefix + "feat(api)!: x").unwrap()
+    assert_eq(valid.breaking, true)
+    assert_eq(valid.scope, Some("api"))
+  }
+}

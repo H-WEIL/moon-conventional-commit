@@ -43,6 +43,13 @@ def main():
         "description": "add endpoint", "body": None, "footers": [],
     }
     assert "line 1, column 5" in run("parse", broken, code=1)
+    for prefix in ("", "  ", "\t", " \t "):
+        message = prefix + "feat!(api): x"
+        offset = message.index("!")
+        error_json = json.loads(run("parse", "--json", message, code=1))["error"]
+        assert error_json["type"] == "MissingColonSpace"
+        assert (error_json["line"], error_json["column"], error_json["offset"]) == (1, offset + 1, offset)
+        assert f"line 1, column {offset + 1}, offset {offset}" in run("parse", message, code=1)
     assert "missing message" in run("parse", "--json", code=2)
     for message, kind in [
         ("", "EmptyMessage"), (": msg", "MissingType"),

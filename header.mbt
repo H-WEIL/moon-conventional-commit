@@ -256,7 +256,10 @@ pub fn parse_header(line : String) -> Result[Header, ParseError] {
     None => ()
   }
 
-  let kind = core.trim().to_owned()
+  // 保留 trim_start 移除的长度，把类型内的位置映射回原始标题。
+  let start = core.trim_start()
+  let lead = core.length() - start.length()
+  let kind = start.trim_end().to_owned()
   if kind == "" {
     return Err(MissingType(diag(1, 1, 0, "type", "", hint_missing_type())))
   }
@@ -265,11 +268,6 @@ pub fn parse_header(line : String) -> Result[Header, ParseError] {
   // kind = "feat api"、`feat): x` 会得到 kind = "feat)"，两者都通过 lint。
   // 仅检查 trim 后的内部字符：type 与 scope / 冒号之间的空白仍按既有宽松策略接受
   // （如 `feat (api): x` → kind = "feat"），不在此处一并收紧。
-  let mut lead = 0
-  while lead < core.length() &&
-        (is_ascii_at(core, lead, " ") || is_ascii_at(core, lead, "\t")) {
-    lead = lead + 1
-  }
   for i = 0; i < kind.length(); i = i + 1 {
     if is_ascii_at(kind, i, " ") ||
       is_ascii_at(kind, i, "\t") ||
@@ -291,8 +289,8 @@ pub fn parse_header(line : String) -> Result[Header, ParseError] {
         MissingColonSpace(
           diag(
             1,
-            pos + 1,
-            pos,
+            lead + pos + 1,
+            lead + pos,
             "! after type/scope",
             kind,
             "破坏性标记 ! 必须紧跟 type 或 scope，且位于冒号之前",
