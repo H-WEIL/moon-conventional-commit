@@ -1,72 +1,41 @@
-# Mooncakes 发布前准备清单
+# Mooncakes发布与复核
 
-> 状态：准备材料，未执行任何发布操作。
-> 说明：本文件为本地检查清单，不含登录、上传或发布动作。
+模块 [H-WEIL/moon-conventional-commit](https://mooncakes.io/docs/H-WEIL/moon-conventional-commit) 的版本由 `moon.mod` 声明。0.1.0于2026年12月19日发布，对应[提交c6263a2](https://github.com/H-WEIL/moon-conventional-commit/tree/c6263a234d0c9266ed0c6f1df237beb53d9a9e31)。各版本变更见[更新日志](CHANGELOG.md)，线上可用版本以注册表查询结果为准。
 
-## 包结构确认
+## 检查候选版本
 
-- **库包**：`H-WEIL/moon-conventional-commit`（根包）
-  - 公开 API：`parse`、`is_breaking`、`stringify`、`to_json_string`、`error_to_json_string`、`is_valid`、`footers_of`、`breaking_description`、`ParseError::diagnostic`、`Diagnostic::render`
-- **CLI 逻辑包**：`H-WEIL/moon-conventional-commit/cli`
-  - 纯逻辑，可测试，不依赖平台 API
-- **可执行入口**：`H-WEIL/moon-conventional-commit/cmd/main`
-  - 仅处理 `@env.args()`、`@env.exit()` 等平台能力
+从Git完整检出拟发布的提交，保留LF换行。核对模块版本、CLI的 `--version`、README安装命令和更新日志。仓库根目录下运行以下命令。
 
-## moon.mod 信息
-
-```
-name = "H-WEIL/moon-conventional-commit"
-version = "0.1.0"
-license = "Apache-2.0"
-description = "Conventional Commits parser with structured diagnostics for CI and AI agents"
-keywords = ["conventional-commits", "parser", "ci", "agent", "diagnostics"]
-```
-
-检查项：
-
-- [x] 名称与 GitHub 仓库一致
-- [x] 版本与 CHANGELOG 一致
-- [x] 许可证 Apache-2.0，LICENSE 文件存在
-- [x] 描述与关键词已填写
-- [x] preferred_target = wasm
-
-## 发布前文件检查
-
-- [x] README.md：快速开始、API、CLI 用法
-- [x] LICENSE：Apache-2.0 全文
-- [x] CHANGELOG.md：版本变更记录
-- [x] CONFORMANCE.md：规范一致性报告
-- [x] DEVLOG.md：开发记录
-- [x] SKILL.md：工具调用说明
-- [x] 无外部运行时依赖（CLI 依赖 core/env）
-- [ ] 发布前用 `moon package --list` 核对文件，确认包含 `LICENSE`、`THIRD_PARTY_LICENSES.md`、`README.md` 和源码，排除 `_build/` 与 `*.mbti`。
-
-## 本地发布前验证命令
-
-```
+```bash
+moon version --all
 moon check --deny-warn
-moon test --deny-warn
-moon test --target all
 moon fmt --check
-moon build
+moon test --target all --deny-warn
+moon test --target all --release --deny-warn
+moon build --target all
 moon build --target native
-moon package --list
-moon package
+moon run cmd/main -- demo
+moon run examples/library-usage
+moon run examples/semver/cmd/main
+python3 scripts/test-cli-process.py
+bash scripts/test-commit-msg.sh
+bash scripts/test-lint-pr-commits.sh
+moon package --list --frozen
+moon package --frozen
 ```
 
-2026-12-14 在 `71ed02b` 上复测，wasm、wasm-gc、js、native 的 debug 和 release 均通过 101 项测试。用 `moon package` 生成的 0.1.0 压缩包包含 43 个文件，已核对项目许可证、第三方署名、源码及测试夹具。注册表预检仍需登录。
+检查压缩包中的源码、示例、测试、README、LICENSE和THIRD_PARTY_LICENSES.md。逐文件比对Git对象，排除构建产物、编辑器文件和本地配置。记录压缩包SHA-256。
 
-申报后候选包使用 `moon package --frozen`。在仓库外解压 ZIP，将解压模块与全新消费者加入同一个 `moon.work`，再在消费者目录运行 `moon run --frozen --target wasm .`。用公开 API 验证解析、正文与尾注判定和错误序列化。归档清单、哈希及复测步骤见本地离线开发验收报告。注册表安装使用下节流程验证。
+## 发布与安装验证
 
-## 仍需项目负责人完成的步骤
+1. 核对主分支提交和同一提交的CI结果。使用有权发布模块的账号执行 `moon publish --dry-run --frozen`，按需用 `moon login` 登录。
+2. 预检通过后，在相同提交上执行 `moon publish --frozen`。保存注册表响应和包校验值。
+3. 在空白消费工程中运行以下命令，将版本号与实际发布版本保持一致。
 
-1. 确定验收版本，记录公开提交 SHA 和同一提交的 CI 结果，核对模块名、版本和更新记录。
-2. 使用有权发布 `H-WEIL` 命名空间的账号运行 `moon login`，登录后执行 `moon publish --dry-run`。
-3. 预检通过后，由负责人执行 `moon publish` 并保留版本页面链接。
-4. 在空白消费项目中添加所发布的版本，导入根包，调用 `parse` 验证标题及破坏性变更标记。保存安装和运行结果。
+```bash
+moon view H-WEIL/moon-conventional-commit@0.1.1 --json
+moon add H-WEIL/moon-conventional-commit@0.1.1
+moon tree
+```
 
-## 已知限制
-
-- CLI 标准输入（stdin）未实现：MoonBit 同步 API 不提供 stdin 读取；已提供 `--from-env` 环境变量输入作为替代
-- CLI 文件读取（`--file`）未实现：文件读取 API 为 async，引入会显著增加复杂度并影响多目标兼容
-- 上述限制已在 README 如实记录，未标记为已完成
+按[README](README.md)导入根包，调用 `parse` 验证作用域。另用正文和尾注、错误坐标及JSON输出的对照用例复测安装结果。核对注册表校验值、安装目录和发布压缩包。

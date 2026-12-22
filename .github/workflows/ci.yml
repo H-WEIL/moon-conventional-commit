@@ -29,6 +29,11 @@ jobs:
         run: moon test --deny-warn
       - name: moon build
         run: moon build
+      - name: Test native CLI and commit-msg hook
+        run: |
+          moon build --target native
+          python3 scripts/test-cli-process.py
+          bash scripts/test-commit-msg.sh
       # 验证「基础可运行」：一键原型、集成示例都必须实际跑出结果
       - name: Run prototype demo
         run: |

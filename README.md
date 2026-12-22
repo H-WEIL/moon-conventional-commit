@@ -2,7 +2,7 @@
 
 面向 AI Agent 与 CI 的 Conventional Commits 1.0.0 结构化理解层：把一条 Git 提交信息解析为结构化数据，给出可定位的诊断，并输出可被程序消费的 JSON。
 
-> 模块名为 `H-WEIL/moon-conventional-commit`。使用 MoonBit `moon 0.1.20261126` / `moonc v1.0.0-rc1` 本地验证。wasm、wasm-gc、js、native 四个目标各通过 105 项测试，debug 和 release 结果一致。
+> 模块名为 `H-WEIL/moon-conventional-commit`。使用 MoonBit `moon 0.1.20261126` / `moonc v1.0.0-rc1` 本地验证。wasm、wasm-gc、js、native 四个目标各通过 106 项测试，debug 和 release 结果一致。
 
 > **许可与署名**：项目自身为 Apache-2.0（`LICENSE`）；`test/official_test.mbt` 引用的规范示例按 CC BY 3.0 使用，完整署名与许可正文见仓库根目录 **`THIRD_PARTY_LICENSES.md`**。
 
@@ -24,7 +24,7 @@
 在项目根目录添加依赖。
 
 ```bash
-moon add H-WEIL/moon-conventional-commit@0.1.0
+moon add H-WEIL/moon-conventional-commit@0.1.1
 ```
 
 在调用方的 `moon.pkg` 中导入根包。如果已有 `import` 块，将这一项并入其中。
@@ -68,8 +68,10 @@ moon run cmd/main -- format "feat:  add api"
 
 # 5. 构建 native 可执行文件
 moon build --target native
-# Windows: .\_build\native\debug\build\cmd\main\main.exe --help
-# Linux/macOS: ./_build/native/debug/build/cmd/main/main --help
+# Bash下按实际生成的文件名选择程序
+cli=./_build/native/debug/build/cmd/main/main
+if [ -x "$cli.exe" ]; then cli="$cli.exe"; fi
+"$cli" --help
 ```
 
 工具链安装见 [MoonBit 官方指南](https://www.moonbitlang.com/download/)。项目使用 MoonBit 标准库，属性测试采用确定性用例集。
@@ -126,11 +128,13 @@ Diagnostic::render(self) -> String          // L1
 
 ## 诊断示例
 
-先运行 `moon build --target native`。下面使用 Git Bash 或其他 Bash 环境。Windows 上使用同一路径下的 `main.exe`。
+先运行 `moon build --target native`。以下命令适用于Git Bash或其他Bash环境，按实际构建产物选择文件名。
 
 ```bash
-./_build/native/debug/build/cmd/main/main parse --json "feat(api: add endpoint"
-./_build/native/debug/build/cmd/main/main parse --json "feat(api): add endpoint"
+cli=./_build/native/debug/build/cmd/main/main
+if [ -x "$cli.exe" ]; then cli="$cli.exe"; fi
+"$cli" parse --json "feat(api: add endpoint"
+"$cli" parse --json "feat(api): add endpoint"
 ```
 
 第一条的退出码为 1，stderr 是单个错误对象，stdout 为空。
@@ -157,6 +161,14 @@ Diagnostic::render(self) -> String          // L1
 ```
 
 省略 `--json` 时，同一错误的文本诊断为 `line 1, column 5, offset 4: expected ), got (api. scope 必须用圆括号闭合，例如：feat(api): add api`。`actual` 包含从左括号到冒号前的片段 `(api`。
+
+标题前的空白会计入原始位置。例如 `"  feat!(api): x"` 中的 `!` 位于第 7 列，偏移为 6。改成 `feat(api)!: x` 后解析成功。
+
+## Git提交前检查
+
+在仓库根目录执行 `moon build --target native` 后，可用 `bash scripts/test-commit-msg.sh` 直接验证[示例Hook](examples/git-hooks/commit-msg)。脚本使用临时文件，不会安装Hook。
+
+示例过滤以 `#` 开头的注释行，保留正文和尾注。空消息交给Git处理。合法消息返回0，违规消息返回1并显示首行和定位，读不到消息文件或CLI运行异常返回2。示例默认在当前仓库的 `_build/native/debug/build/cmd/main` 下查找CLI，接入其他仓库时需调整程序路径。
 
 ## PR 提交检查
 

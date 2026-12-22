@@ -1,46 +1,32 @@
-# SKILL：moon-conventional-commit
+# Agent调用指南
 
-> L3 加分层，可裁剪。未完成本文件不影响六条验收；取消时请从 README 删除对应宣称。
+使用native CLI读取单条提交消息。解析成功后读取提交对象，失败后按原始标题的位置与修复建议处理，再次解析确认结果。
 
-## 用途
+## 从仓库根目录运行
 
-给定一个 Git 提交信息，输出结构化 JSON 与诊断建议，供 AI Agent 或 CI 在提交前自检。
-
-## 调用方式
-
-目标形态（以实测为准）：
+以下命令使用Bash，在CLI构建目录中检查 `main.exe` 和 `main`。
 
 ```bash
-moon runwasm <包名>@<版本>
+moon build --target native
+cli=./_build/native/debug/build/cmd/main/main
+if [ -x "$cli.exe" ]; then cli="$cli.exe"; fi
+"$cli" parse --json "feat(api): add endpoint"
 ```
 
-- 包发布需 wasm target：`moon.mod` 当前已设 `preferred_target = "wasm"`；`supported_targets` 未显式设置（本仓库四目标均可构建与测试）。
-- mooncakes.io 发布后自动构建 `.wasm`，供 `moon runwasm` 调用。
-- **本形态未实测**：`moon runwasm` 调用尚未成功执行，故本文件仅作为加分层说明，不宣称已可用。
+多行消息或以 `--` 开头的消息可用环境变量传入。
 
-## 输入与输出
-
-通过 native CLI 的 `parse --json <message>` 传入一行或多行消息。也可以加 `--from-env` 从 `MOON_CC_MESSAGE` 读取。
-
-| 退出码 | 读取方式 |
-| --- | --- |
-| 0 | 从 stdout 读取提交对象。字段为 `kind`、`scope`、`breaking`、`description`、`body`、`footers` |
-| 1 | 从 stderr 读取 `error` 对象。字段为 `type`、`line`、`column`、`offset`、`expected`、`actual`、`hint` |
-| 2 | 从 stderr 读取参数错误及用法文本 |
-
-库调用可用 `ParseError::diagnostic()` 读取诊断，用 `error_to_json_string` 序列化错误。
-
-## 示例
-
-```text
-输入：feat(api: x
-输出：UnclosedScope，第 1 行第 5 列，偏移 4，期望 )，实际片段为 "(api"，建议补为 feat(api): x
+```bash
+MOON_CC_MESSAGE=$'fix: x\n\nBody\n\nBREAKING CHANGE: test' "$cli" parse --json --from-env
 ```
 
-## 实测清单
+## 输出约定
 
-- [x] wasm target 构建通过（本地实测）
-- [ ] `moon runwasm` 调用成功
-- [x] JSON 输出可被标准解析器解析（本地实测）
-- [ ] 12/10 直播确认 Skill 形态的新项目方向认定
-- [ ] 12/18 决策点：未跑通则取消封装，保留 JSON 输出层
+| 退出码 | 含义 | 读取方式 |
+| --- | --- | --- |
+| 0 | 解析成功 | 从 stdout 读取 `kind`、`scope`、`breaking`、`description`、`body` 和 `footers` |
+| 1 | 消息不合法 | 从 stderr 读取 `error` 的 `type`、`line`、`column`、`offset`、`expected`、`actual` 和 `hint` |
+| 2 | 参数或调用错误 | 读取 stderr 的文本说明，检查参数和环境变量 |
+
+`feat(api: add endpoint` 缺少右括号。错误类型为 `UnclosedScope`，第1行第5列指向左括号。在 `api` 后补上 `)` 再运行，退出码为0，`scope` 为 `api`。`line` 和 `column` 从1开始，`offset` 从0开始。前导空白计入原始坐标。
+
+库调用可用 `ParseError::diagnostic()` 读取诊断，用 `error_to_json_string` 序列化错误。`python3 scripts/test-cli-process.py` 复测真实CLI的输出流和退出码。

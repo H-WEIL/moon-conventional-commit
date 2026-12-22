@@ -59,6 +59,18 @@
 
 上述 8 例包括 1 例逐字引用、4 例改写和 3 例自撰。引用与改写的来源及改动已在第 1 节逐例列明。
 
+### 设计参考与同类工具
+
+以下项目用于设计对照和功能范围调研，未复制其代码或作为运行时依赖引入。许可证按2026年12月22日查到的公开信息列出。上文CC BY 3.0声明单独适用于规范示例。
+
+| 项目 | 公开许可 | 参考范围 |
+| --- | --- | --- |
+| [mizchi/bit_trailers 0.50.0](https://mooncakes.io/docs/mizchi/bit_trailers) | Apache-2.0 | 参考将尾注识别独立处理的思路。这里统一解析标题、正文和尾注 |
+| [commitlint](https://github.com/conventional-changelog/commitlint) | [MIT](https://github.com/conventional-changelog/commitlint/blob/master/license.md) | 对照尾注前空行等规则，未引入其策略配置系统 |
+| [conventional-changelog](https://github.com/conventional-changelog/conventional-changelog) | [ISC](https://github.com/conventional-changelog/conventional-changelog/blob/master/LICENSE.md) | 对照提交规范与生成变更日志的场景 |
+| [dijdzv/moon-release 0.4.0](https://mooncakes.io/docs/dijdzv/moon-release) | MIT | 对照自动发布流程，版本选择由调用方完成 |
+| [unmbt/moonset 0.4.4](https://mooncakes.io/docs/unmbt/moonset) | MIT | 对照工作区发布计划与单条消息解析的职责 |
+
 ## 2. 署名依据（CC BY 3.0 第 4(a) / 4(b) 条节选）
 
 > 本节为便于审阅的条文节选，`...` 表示删节。完整逐字正文见第 3 节。

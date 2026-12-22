@@ -11,7 +11,7 @@ test "cli help" {
 ///|
 test "cli version" {
   let r = @cli.dispatch(["--version"])
-  assert_eq(r.output.contains("0.1.0"), true)
+  assert_eq(r.output.contains("0.1.1"), true)
   assert_eq(r.exit_code, 0)
 }
 

@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file.
 
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
 
+## [0.1.1] - 2026-12-22
+
+### Fixed
+
+- Report a misplaced `!` at its original column and offset when a header starts with whitespace ([#6](https://github.com/H-WEIL/moon-conventional-commit/issues/6)).
+- Return exit code 2 when the sample commit-msg hook cannot read the message file. Keep empty and comment-only files distinct from read errors, and pass option-like messages as data ([#7](https://github.com/H-WEIL/moon-conventional-commit/issues/7)).
+
+### Added
+
+- Run native CLI and hook checks in CI, including comparisons of text and JSON diagnostic coordinates.
+- Document the design references and their licenses alongside attribution for the specification examples.
+
 ## [0.1.0] - 2026-12-19
 
 ### Added

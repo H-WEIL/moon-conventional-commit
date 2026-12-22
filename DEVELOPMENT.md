@@ -63,7 +63,7 @@ Conventional Commits 在工程里被使用的方式有两类。第一类是**人
 3. **「4 个文件含 CRLF」**——同一类错误的第二次，同样是 grep 误判。此后所有换行核查一律走字节统计。
 
 **一条自我约束。** 修复必须伴随可复现的失败用例。没有失败用例的「修复」不允许进入主干——
-否则无法区分「修好了」和「改坏了但没测出来」。截至本轮，项目共有 23 条回归用例，编号为 `REPRO1`–`REPRO24`（跳过 `REPRO12`）。
+否则无法区分「修好了」和「改坏了但没测出来」。0.1.1共有24条编号回归用例，见第八节。
 
 **AI 使用中的一次真实失误。** 在移动测试块时，一次编辑误删了 `REPRO11` 的三行循环体。
 发现后立即恢复循环体、重新格式化、跑全量测试确认 84/84。这件事说明 AI 的批量编辑与人工编辑一样
@@ -80,9 +80,9 @@ Conventional Commits 在工程里被使用的方式有两类。第一类是**人
   `THIRD_PARTY_LICENSES.md`。
 - **`moon-release` / `moonset`（明确不重叠）**：它们解决「发布流程」，本项目解决「消息结构」。
   两者可以组合，不应互相替代。
-- **MoonBit 标准库（评估后不使用）**：`@json` 能完成序列化，但手写实现已覆盖全部必需转义、
-  零依赖、四目标通过。引入标准库换不来正确性收益，只增加依赖面。这个判断记录在 `DEVLOG.md`
-  「JSON 序列化」一节。
+- **MoonBit标准库**。核心库自行实现JSON序列化，测试导入 `moonbitlang/core/json` 独立解码输出。CLI使用 `moonbitlang/core/env` 读取参数和环境变量。模块没有第三方运行时依赖。
+
+设计参考的项目链接、许可证和使用范围见[第三方说明](THIRD_PARTY_LICENSES.md#设计参考与同类工具)。
 
 **没有借鉴的部分也值得说明**：诊断的错误分类、位置口径（`column = offset + 1`）、
 `stringify` 的固定点性质，都是在本项目内定义并写进测试的，不来自任何既有实现。
@@ -128,6 +128,7 @@ Conventional Commits 在工程里被使用的方式有两类。第一类是**人
 - 逐轮修复与判定理由：`DEVLOG.md`
 - 规范条款与测试映射：`CONFORMANCE.md`
 - 第三方署名与许可正文：`THIRD_PARTY_LICENSES.md`
-- 缺陷回归用例：`test/regression_test.mbt`（23 条 `REPRO` 用例，编号 `REPRO1`–`REPRO24`，跳过 `REPRO12`）
+- 缺陷回归用例：`test/regression_test.mbt`（24 条 `REPRO` 用例，编号 `REPRO1`–`REPRO25`，跳过 `REPRO12`）
+- Hook集成测试见 `scripts/test-commit-msg.sh`，覆盖读取异常、空消息和校验退出码。
 - 申报后新增用例见 `cli/json_diagnostic_test.mbt` 和 `json_wbtest.mbt`，分别验证返回协议和特殊字符可解码。`scripts/test-cli-process.py` 校验实际进程，`scripts/test-lint-pr-commits.sh` 复现 PR 检查。
 - 复现命令：`moon check --deny-warn` / `moon test --deny-warn` / `moon run cmd/main -- --help`
