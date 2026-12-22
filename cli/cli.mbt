@@ -5,7 +5,7 @@
 ///|
 // CLI 版本，与 moon.mod 保持一致。
 pub fn cli_version() -> String {
-  "0.1.0"
+  "0.1.1"
 }
 
 ///|

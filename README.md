@@ -2,7 +2,7 @@
 
 面向 AI Agent 与 CI 的 Conventional Commits 1.0.0 结构化理解层：把一条 Git 提交信息解析为结构化数据，给出可定位的诊断，并输出可被程序消费的 JSON。
 
-> 模块名为 `H-WEIL/moon-conventional-commit`。使用 MoonBit `moon 0.1.20261126` / `moonc v1.0.0-rc1` 本地验证。wasm、wasm-gc、js、native 四个目标各通过 105 项测试，debug 和 release 结果一致。
+> 模块名为 `H-WEIL/moon-conventional-commit`。使用 MoonBit `moon 0.1.20261126` / `moonc v1.0.0-rc1` 本地验证。wasm、wasm-gc、js、native 四个目标各通过 106 项测试，debug 和 release 结果一致。
 
 > **许可与署名**：项目自身为 Apache-2.0（`LICENSE`）；`test/official_test.mbt` 引用的规范示例按 CC BY 3.0 使用，完整署名与许可正文见仓库根目录 **`THIRD_PARTY_LICENSES.md`**。
 
@@ -24,7 +24,7 @@
 在项目根目录添加依赖。
 
 ```bash
-moon add H-WEIL/moon-conventional-commit@0.1.0
+moon add H-WEIL/moon-conventional-commit@0.1.1
 ```
 
 在调用方的 `moon.pkg` 中导入根包。如果已有 `import` 块，将这一项并入其中。
@@ -157,6 +157,14 @@ Diagnostic::render(self) -> String          // L1
 ```
 
 省略 `--json` 时，同一错误的文本诊断为 `line 1, column 5, offset 4: expected ), got (api. scope 必须用圆括号闭合，例如：feat(api): add api`。`actual` 包含从左括号到冒号前的片段 `(api`。
+
+标题前的空白会计入原始位置。例如 `"  feat!(api): x"` 中的 `!` 位于第 7 列，偏移为 6。改成 `feat(api)!: x` 后解析成功。
+
+## Git提交前检查
+
+在仓库根目录执行 `moon build --target native` 后，可用 `bash scripts/test-commit-msg.sh` 直接验证[示例Hook](examples/git-hooks/commit-msg)。脚本使用临时文件，不会安装Hook。
+
+示例过滤以 `#` 开头的注释行，保留正文和尾注。空消息交给Git处理。合法消息返回0，违规消息返回1并显示首行和定位，读不到消息文件或CLI运行异常返回2。示例默认在当前仓库的 `_build/native/debug/build/cmd/main` 下查找CLI，接入其他仓库时需调整程序路径。
 
 ## PR 提交检查
 

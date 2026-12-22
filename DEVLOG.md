@@ -464,3 +464,14 @@
 - 仓库工作流从事件记录的 base 和 head SHA 枚举非合并提交。每笔读取完整消息，分别汇总通过、违规和执行异常。脚本明确选择 `cmd/main` 产物，本地回放使用同一脚本。
 - 从申报基线单独构建后复核正文与尾注用例，确认位置变化会改变 `breaking`。旧构建产物曾给出不同结果。复测前先构建当前代码。
 - 四个目标在 debug 和 release 下各通过 105 项测试。两个既有 PR 的本地历史分别通过 4 笔和 2 笔，临时仓库同时验证多笔违规、合并跳过、完整消息和执行失败。远端结果按后续真实 PR 的提交与运行记录核验。
+
+## 2026-12-15至19日 公开验证与首次发布
+
+- [PR #3](https://github.com/H-WEIL/moon-conventional-commit/pull/3)的两笔提交通过逐笔检查。[PR #4](https://github.com/H-WEIL/moon-conventional-commit/pull/4)用 `fix:no space` 触发预期失败，关闭后未合入。
+- [PR #5](https://github.com/H-WEIL/moon-conventional-commit/pull/5)合入 `c6263a2` 后发布0.1.0。独立项目从Mooncakes安装，核对包内48个文件和对应源码。
+
+## 2026-12-22 诊断坐标和Hook异常处理
+
+- [#6](https://github.com/H-WEIL/moon-conventional-commit/issues/6) 在标题前加两个空格，旧版仍给出偏移4。先用REPRO25和进程测试复现，再用类型裁剪前后的长度差还原原始位置。修复后偏移6，第7列。文本和JSON结果一致。
+- [#7](https://github.com/H-WEIL/moon-conventional-commit/issues/7) 过滤管道曾忽略文件读取失败。改用sed过滤注释，保留读取失败状态。现在不存在的文件返回2，可读的空文件和纯注释文件返回0。标题通过环境变量传入，避免被当作CLI选项。
+- native CLI和Hook测试加入CI。0.1.1本地候选版四目标的调试和发布模式各通过106项测试。AI参与复现、实现、测试、文档整理和发布检查。

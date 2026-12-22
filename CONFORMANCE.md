@@ -1,7 +1,7 @@
 # CONFORMANCE：规范一致性报告
 
 > 依据 Conventional Commits 1.0.0 规范，逐条列出规范条款、对应测试与状态。
-> **2026-12-14 本地候选版验证**。MoonBit `moon 0.1.20261126` / `moonc v1.0.0-rc1`，wasm、wasm-gc、js、native 在 debug 和 release 下各通过 105 项测试。
+> **0.1.1 本地验证，2026-12-22**。MoonBit `moon 0.1.20261126` / `moonc v1.0.0-rc1`，wasm、wasm-gc、js、native 在 debug 和 release 下各通过 106 项测试。
 
 ## 规范条款与测试映射
 
@@ -20,6 +20,7 @@
 | 空消息（纯空白） | edge → whitespace only |
 | 缺冒号拒绝 | edge → missing colon |
 | scope 未闭合拒绝 | edge → unclosed scope |
+| 非法 `!` 按原始标题定位 | REPRO25，`scripts/test-cli-process.py` 对照文本和 JSON 坐标 |
 | description 为空拒绝 | edge → empty description |
 | 中文字符 | edge → chinese description |
 | 往返一致 | property fallback: roundtrip stable |
@@ -40,11 +41,14 @@
 
 ```bash
 moon check --deny-warn
-moon test --deny-warn
-moon build
+moon test --target all --deny-warn
+moon test --target all --release --deny-warn
+moon build --target native
+python3 scripts/test-cli-process.py
+bash scripts/test-commit-msg.sh
 ```
 
-实测结果：候选版在本地通过检查、格式、测试、构建和示例复测；`moon test --deny-warn` 输出 `Total tests: 101, passed: 101, failed: 0`。`moon test --target all` 在 wasm / wasm-gc / js / native 四目标各 101/101 通过，`--release` 同。命令输出可作为验收材料附件。本节记录 2026-12-10 的本地复测。GitHub Actions 的运行结果按对应提交 SHA 核验。
+最后两条命令验证进程的输出流和退出码，单独运行，不计入MoonBit测试数。Hook覆盖缺少参数、文件不存在、空文件、纯注释、违规消息、CRLF多行消息与形似选项的标题。
 
 ## 规范一致性与项目扩展行为
 
