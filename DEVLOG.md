@@ -476,3 +476,9 @@
 - [#7](https://github.com/H-WEIL/moon-conventional-commit/issues/7) 过滤管道曾忽略文件读取失败。改用sed过滤注释，保留读取失败状态。现在不存在的文件返回2，可读的空文件和纯注释文件返回0。标题通过环境变量传入，避免被当作CLI选项。
 - native CLI和Hook测试加入CI。0.1.1本地候选版四目标的调试和发布模式各通过106项测试。AI参与复现、实现、测试、文档整理和发布检查。
 - [PR #8的首次CI](https://github.com/H-WEIL/moon-conventional-commit/actions/runs/51010065030)在Linux上通过了106项测试，但新增的进程测试假定可执行文件名为 `main`，因找不到文件而中止。改为在 `cmd/main` 构建目录中检查 `main.exe` 和 `main`，并同步更新调用示例。
+
+## 2026-12-27 编译器版本与跨目标复测
+
+- 12月22日发布0.1.1时，本地验证使用rc1，[主分支CI](https://github.com/H-WEIL/moon-conventional-commit/actions/runs/51010701294)使用rc2。为核对新的编译器要求，重新检出 `3264562`，使用独立安装的 `moonc v1.0.0-rc3+59b6157b9` 复测。
+- 四个目标在调试与发布模式下各通过106项测试。CLI、Hook、PR提交检查回放和三个示例均通过。新工程从Mooncakes下载0.1.1，四目标调用通过，安装的49个文件与原发布包逐字节相同。
+- 两个工作流读取 `moon version --all` 的 `moonc` 行，低于1.0.0-rc3或无法识别版本时停止。常规CI运行四目标调试及发布测试。此次只变更CI和文档，保留0.1.1发布内容。

@@ -2,13 +2,22 @@
 
 面向 AI Agent 与 CI 的 Conventional Commits 1.0.0 结构化理解层：把一条 Git 提交信息解析为结构化数据，给出可定位的诊断，并输出可被程序消费的 JSON。
 
-> 模块名为 `H-WEIL/moon-conventional-commit`。使用 MoonBit `moon 0.1.20261126` / `moonc v1.0.0-rc1` 本地验证。wasm、wasm-gc、js、native 四个目标各通过 106 项测试，debug 和 release 结果一致。
+> 模块 `H-WEIL/moon-conventional-commit@0.1.1` 已发布到 [Mooncakes](https://mooncakes.io/docs/H-WEIL/moon-conventional-commit)。仓库CI要求 `moonc` 版本不低于 `1.0.0-rc3`。2026年12月27日用 `moonc v1.0.0-rc3+59b6157b9` 复测，wasm、wasm-gc、js、native在调试和发布模式下各通过106项测试。[验证命令和结果](CONFORMANCE.md) · [GitHub Actions](https://github.com/H-WEIL/moon-conventional-commit/actions/workflows/ci.yml)
 
 > **许可与署名**：项目自身为 Apache-2.0（`LICENSE`）；`test/official_test.mbt` 引用的规范示例按 CC BY 3.0 使用，完整署名与许可正文见仓库根目录 **`THIRD_PARTY_LICENSES.md`**。
 
 ## 为什么做这个
 
 发布工具、Git 钩子和 Agent 都需要读取提交信息。这个库把标题、正文和尾注解析为同一个 `Commit`，调用方可以读取类型、作用域和破坏性变更标记，也可以在解析失败时获取错误位置和修复建议。
+
+以下两条消息只差一个空行。`\n`表示换行，标题下方的`Body`代表一段正文。
+
+| 输入 | 结果 |
+| --- | --- |
+| `fix: x\n\nBody\nBREAKING CHANGE: test` | 最后一行仍在正文段落内，`breaking=false` |
+| `fix: x\n\nBody\n\nBREAKING CHANGE: test` | 最后一行成为独立尾注，`breaking=true` |
+
+在仓库根目录运行 `moon run cmd/main -- demo` 可查看解析和格式化示例。上述分段行为由[回归测试REPRO24](test/regression_test.mbt)验证。
 
 ## 能力
 
@@ -53,7 +62,8 @@ fn main {
 git clone https://github.com/H-WEIL/moon-conventional-commit.git
 cd moon-conventional-commit
 
-# 2. 三条验收命令（已本地验证通过）
+# 2. 查看moonc版本并检查、测试和构建
+moon version --all
 moon check --deny-warn
 moon test --deny-warn
 moon build

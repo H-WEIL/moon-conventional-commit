@@ -1,7 +1,14 @@
 # CONFORMANCE：规范一致性报告
 
 > 依据 Conventional Commits 1.0.0 规范，逐条列出规范条款、对应测试与状态。
-> **0.1.1 本地验证，2026-12-22**。MoonBit `moon 0.1.20261126` / `moonc v1.0.0-rc1`，wasm、wasm-gc、js、native 在 debug 和 release 下各通过 106 项测试。
+> **0.1.1复测，2026年12月27日**。使用 `moon 0.1.20261218` 和 `moonc v1.0.0-rc3+59b6157b9` 在Windows上验证[发布源码](https://github.com/H-WEIL/moon-conventional-commit/tree/3264562c993c0685fa4ba7360115eebaab964057)。另建空白工程，从Mooncakes下载0.1.1，验证作用域、正文与尾注判定、错误JSON和带前导空格的坐标。
+
+| 编译目标 | 调试测试 | 发布测试 | 独立工程调用 |
+| --- | ---: | ---: | --- |
+| wasm | 106/106 | 106/106 | 通过 |
+| wasm-gc | 106/106 | 106/106 | 通过 |
+| js | 106/106 | 106/106 | 通过 |
+| native | 106/106 | 106/106 | 通过 |
 
 ## 规范条款与测试映射
 
@@ -39,16 +46,21 @@
 
 ## 验证命令
 
+在完整Git克隆的根目录执行。四目标测试需要Node.js和本机C编译环境。版本检查和进程测试使用Python 3，Windows可在Git Bash中将 `python3` 替换为 `python`。
+
 ```bash
+moon version --all | python3 .github/scripts/check_moonc.py
 moon check --deny-warn
+moon fmt --check
 moon test --target all --deny-warn
 moon test --target all --release --deny-warn
 moon build --target native
 python3 scripts/test-cli-process.py
 bash scripts/test-commit-msg.sh
+bash scripts/test-lint-pr-commits.sh
 ```
 
-最后两条命令验证进程的输出流和退出码，单独运行，不计入MoonBit测试数。Hook覆盖缺少参数、文件不存在、空文件、纯注释、违规消息、CRLF多行消息与形似选项的标题。
+最后三条命令分别验证CLI输出流与退出码、Hook文件处理和PR提交检查，单独运行，不计入MoonBit测试数。Hook覆盖缺少参数、文件不存在、空文件、纯注释、违规消息、CRLF多行消息与形似选项的标题。
 
 ## 规范一致性与项目扩展行为
 
