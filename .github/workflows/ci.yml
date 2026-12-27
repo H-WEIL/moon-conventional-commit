@@ -18,15 +18,18 @@ jobs:
         run: |
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
-      - name: MoonBit version
-        run: moon version --all
+      - name: Check moonc version (minimum 1.0.0-rc3)
+        shell: bash
+        run: moon version --all | python3 .github/scripts/check_moonc.py
       # --deny-warn 把警告视为错误；这是当前工具链支持的严格检查
       - name: moon check
         run: moon check --deny-warn
       - name: moon fmt --check
         run: moon fmt --check
-      - name: moon test
-        run: moon test --deny-warn
+      - name: Run tests on all targets (debug and release)
+        run: |
+          moon test --target all --deny-warn
+          moon test --target all --release --deny-warn
       - name: moon build
         run: moon build
       - name: Test native CLI and commit-msg hook
